@@ -67,7 +67,7 @@
       ]
     },
     {
-      title: '时钟与一言', hint: '首页时钟、底部一言与全屏屏保的外观。',
+      title: '时钟', hint: '首页时钟的外观与显示项。',
       fields: [
         { key: 'show_clock', label: '显示时钟', type: 'switch' },
         { key: 'clock_size', label: '时钟字号', type: 'range', min: 32, max: 96, step: 1, unit: 'px' },
@@ -82,7 +82,12 @@
         { key: 'clock_show_date', label: '显示日期', type: 'switch' },
         { key: 'clock_lunar', label: '显示农历', type: 'switch' },
         { key: 'clock_weekday', label: '显示星期', type: 'switch' },
-        { key: 'title_size', label: '站点名称字号', type: 'range', min: 16, max: 48, step: 1, unit: 'px', help: '控制左上角文字 Logo 的大小。' },
+        { key: 'title_size', label: '站点名称字号', type: 'range', min: 16, max: 48, step: 1, unit: 'px', help: '控制左上角文字 Logo 的大小。' }
+      ]
+    },
+    {
+      title: '屏保与一言', hint: '底部一言与全屏屏保的外观。',
+      fields: [
         { key: 'hitokoto_custom', label: '自定义一言', type: 'text', placeholder: '留空使用一言接口；填写则固定显示这句', help: '纯文本展示，不跳转。' },
         { key: 'hitokoto_size', label: '一言字号', type: 'range', min: 12, max: 24, step: 1, unit: 'px' },
         { key: 'hitokoto_color', label: '一言颜色', type: 'color', help: '留空跟随主题色（壁纸主题色）。' },
