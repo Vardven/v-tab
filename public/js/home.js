@@ -171,6 +171,7 @@
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     lsSet(LS_THEME, next);
     applyTheme();
+    if (typeof applyWallpaperPrefs === 'function' && wpPrefs) applyWallpaperPrefs();
   });
   if (darkQuery.addEventListener) {
     darkQuery.addEventListener('change', function () {
@@ -300,6 +301,7 @@
     categoryNav.dataset.position = position;
 
     applyTheme();
+    if (typeof applyWallpaperPrefs === 'function' && wpPrefs) applyWallpaperPrefs();
   }
 
   els.brandLogo.addEventListener('error', function () {
@@ -866,6 +868,260 @@
       }
     }
   });
+
+  /* ---------------- 壁纸库 / 主题色 / 极简模式（访客本地偏好） ---------------- */
+
+  var LS_WP = 'baja_wallpaper_prefs';
+  var LS_MINIMAL = 'baja_minimal';
+  var wpPrefs = { url: '', shade: null, blur: null, follow: true, hue: null, minimalClean: true };
+  try {
+    var savedWp = JSON.parse(lsGet(LS_WP) || 'null');
+    if (savedWp && typeof savedWp === 'object') {
+      Object.keys(wpPrefs).forEach(function (k) {
+        if (savedWp[k] !== undefined) wpPrefs[k] = savedWp[k];
+      });
+    }
+  } catch (e) { /* 忽略损坏的本地偏好 */ }
+
+  function saveWpPrefs() { lsSet(LS_WP, JSON.stringify(wpPrefs)); }
+
+  var GRADIENTS = [
+    ['深海', 'linear-gradient(160deg,#0f2027,#203a43,#2c5364)'],
+    ['晚霞', 'linear-gradient(160deg,#ff9966,#ff5e62)'],
+    ['紫夜', 'linear-gradient(160deg,#232526,#6a3093)'],
+    ['青柠', 'linear-gradient(160deg,#11998e,#38ef7d)'],
+    ['樱粉', 'linear-gradient(160deg,#ee9ca7,#ffdde1)'],
+    ['墨蓝', 'linear-gradient(160deg,#141e30,#35577d)']
+  ];
+
+  function setAccentHue(hue) {
+    var root = document.documentElement.style;
+    root.setProperty('--blue-1', 'hsl(' + hue + ' 90% 62%)');
+    root.setProperty('--blue-2', 'hsl(' + hue + ' 85% 52%)');
+    root.setProperty('--blue-3', 'hsl(' + hue + ' 85% 42%)');
+  }
+  function clearAccent() {
+    var root = document.documentElement.style;
+    ['--blue-1', '--blue-2', '--blue-3'].forEach(function (k) { root.removeProperty(k); });
+  }
+
+  /* 从壁纸提取主色调色相（跨域失败则保持原主题色） */
+  function extractHue(url, done) {
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 32; c.height = 32;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 32, 32);
+        var data = ctx.getImageData(0, 0, 32, 32).data;
+        var r = 0, g = 0, b = 0, n = 0;
+        for (var i = 0; i < data.length; i += 16) {
+          var mx = Math.max(data[i], data[i + 1], data[i + 2]);
+          var mn = Math.min(data[i], data[i + 1], data[i + 2]);
+          if (mx - mn < 24) continue; /* 跳过灰白像素，只统计有色彩的 */
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+        }
+        if (!n) return done(null);
+        r /= n; g /= n; b /= n;
+        var mx2 = Math.max(r, g, b), mn2 = Math.min(r, g, b), d = mx2 - mn2;
+        if (!d) return done(null);
+        var h;
+        if (mx2 === r) h = ((g - b) / d) % 6;
+        else if (mx2 === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        done(Math.round(((h * 60) + 360) % 360));
+      } catch (e) { done(null); }
+    };
+    img.onerror = function () { done(null); };
+    img.src = url;
+  }
+
+  function isMinimal() { return document.body.classList.contains('minimal'); }
+
+  function applyWallpaperPrefs() {
+    var s = state.settings;
+    var root = document.documentElement.style;
+    var clean = isMinimal() && wpPrefs.minimalClean;
+
+    if (wpPrefs.url) {
+      if (wpPrefs.url.indexOf('gradient:') === 0) {
+        els.wallpaperPicture.hidden = true;
+        document.body.style.background = wpPrefs.url.slice(9);
+      } else {
+        document.body.style.background = '';
+        els.wallpaperImg.src = wpPrefs.url;
+        els.wallpaperMobileSource.removeAttribute('srcset');
+        els.wallpaperPicture.hidden = false;
+      }
+    } else {
+      document.body.style.background = '';
+      if (s.wallpaper || s.wallpaper_mobile) {
+        els.wallpaperImg.src = s.wallpaper || s.wallpaper_mobile;
+        if (s.wallpaper_mobile) els.wallpaperMobileSource.srcset = s.wallpaper_mobile;
+        els.wallpaperPicture.hidden = false;
+      } else {
+        els.wallpaperPicture.hidden = true;
+      }
+    }
+
+    var shadeEl = document.querySelector('.wallpaper-shade');
+    if (clean) {
+      shadeEl.style.background = 'transparent';
+      root.setProperty('--blur', '0px');
+      root.setProperty('--blur-mobile', '0px');
+    } else {
+      if (wpPrefs.shade === null || wpPrefs.shade === undefined) {
+        shadeEl.style.background = '';
+      } else {
+        var dark = document.documentElement.dataset.theme === 'dark';
+        shadeEl.style.background = dark
+          ? 'rgba(4,10,24,' + (wpPrefs.shade / 100) + ')'
+          : 'rgba(226,238,255,' + (wpPrefs.shade / 100) + ')';
+      }
+      if (wpPrefs.blur !== null && wpPrefs.blur !== undefined) {
+        root.setProperty('--blur', wpPrefs.blur + 'px');
+        root.setProperty('--blur-mobile', wpPrefs.blur + 'px');
+      }
+    }
+
+    if (wpPrefs.hue !== null && wpPrefs.hue !== undefined) setAccentHue(wpPrefs.hue);
+    else if (!wpPrefs.follow) clearAccent();
+    /* follow 且无手动色相时，选壁纸那一刻已提取并写入 hue */
+  }
+
+  function pickWallpaper(url) {
+    wpPrefs.url = url;
+    if (wpPrefs.follow && url && url.indexOf('gradient:') !== 0) {
+      extractHue(url, function (hue) {
+        if (hue !== null) { wpPrefs.hue = hue; saveWpPrefs(); syncWpPanel(); }
+        applyWallpaperPrefs();
+      });
+    }
+    saveWpPrefs();
+    applyWallpaperPrefs();
+    syncWpPanel();
+  }
+
+  /* 壁纸库候选：Bing 每日 + 随机风景 + 渐变 */
+  var wpSeedBase = Math.floor(Math.random() * 100000);
+  function wpCandidates() {
+    var list = [
+      { name: '站长壁纸', url: '', thumb: '' },
+      { name: 'Bing 每日', url: 'https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN',
+        thumb: 'https://bing.biturl.top/?resolution=320&format=image&index=0&mkt=zh-CN' }
+    ];
+    for (var i = 0; i < 6; i += 1) {
+      var seed = 'baja' + (wpSeedBase + i);
+      list.push({
+        name: '风景 ' + (i + 1),
+        url: 'https://picsum.photos/seed/' + seed + '/1920/1080',
+        thumb: 'https://picsum.photos/seed/' + seed + '/320/180'
+      });
+    }
+    GRADIENTS.forEach(function (g) {
+      list.push({ name: g[0], url: 'gradient:' + g[1], thumb: '', gradient: g[1] });
+    });
+    return list;
+  }
+
+  function renderWpGrid() {
+    var grid = $('wpGrid');
+    grid.innerHTML = '';
+    wpCandidates().forEach(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wp-thumb' + (wpPrefs.url === item.url ? ' is-active' : '');
+      btn.title = item.name;
+      if (item.gradient) btn.style.background = item.gradient;
+      else if (item.thumb) btn.style.backgroundImage = 'url("' + item.thumb + '")';
+      else btn.classList.add('wp-thumb-default');
+      var label = document.createElement('span');
+      label.textContent = item.name;
+      btn.appendChild(label);
+      btn.addEventListener('click', function () { pickWallpaper(item.url); });
+      grid.appendChild(btn);
+    });
+  }
+
+  function syncWpPanel() {
+    $('wpShade').value = wpPrefs.shade === null || wpPrefs.shade === undefined ? 18 : wpPrefs.shade;
+    $('wpShadeVal').textContent = $('wpShade').value;
+    $('wpBlur').value = wpPrefs.blur === null || wpPrefs.blur === undefined ? 0 : wpPrefs.blur;
+    $('wpBlurVal').textContent = $('wpBlur').value;
+    $('wpFollow').checked = !!wpPrefs.follow;
+    $('wpMinimalClean').checked = !!wpPrefs.minimalClean;
+    $('wpHue').value = wpPrefs.hue === null || wpPrefs.hue === undefined ? 217 : wpPrefs.hue;
+    renderWpGrid();
+  }
+
+  function setMinimal(on) {
+    document.body.classList.toggle('minimal', on);
+    lsSet(LS_MINIMAL, on ? '1' : null);
+    applyWallpaperPrefs();
+    if (on) toast('极简模式：点时钟或按 Esc 退出');
+  }
+
+  $('wallpaperBtn').addEventListener('click', function () {
+    syncWpPanel();
+    $('wallpaperMask').hidden = false;
+  });
+  $('wpDone').addEventListener('click', function () { $('wallpaperMask').hidden = true; });
+  $('wallpaperMask').addEventListener('click', function (e) {
+    if (e.target === $('wallpaperMask')) $('wallpaperMask').hidden = true;
+  });
+  $('wpRefresh').addEventListener('click', function () {
+    wpSeedBase = Math.floor(Math.random() * 100000);
+    renderWpGrid();
+  });
+  $('wpCustomApply').addEventListener('click', function () {
+    var url = $('wpCustomUrl').value.trim();
+    if (!/^https?:\/\//i.test(url)) { toast('请输入 http(s) 图片链接'); return; }
+    pickWallpaper(url);
+  });
+  $('wpShade').addEventListener('input', function () {
+    wpPrefs.shade = Number(this.value);
+    $('wpShadeVal').textContent = this.value;
+    saveWpPrefs(); applyWallpaperPrefs();
+  });
+  $('wpBlur').addEventListener('input', function () {
+    wpPrefs.blur = Number(this.value);
+    $('wpBlurVal').textContent = this.value;
+    saveWpPrefs(); applyWallpaperPrefs();
+  });
+  $('wpFollow').addEventListener('change', function () {
+    wpPrefs.follow = this.checked;
+    if (this.checked && wpPrefs.url && wpPrefs.url.indexOf('gradient:') !== 0) {
+      pickWallpaper(wpPrefs.url);
+    }
+    saveWpPrefs(); applyWallpaperPrefs();
+  });
+  $('wpMinimalClean').addEventListener('change', function () {
+    wpPrefs.minimalClean = this.checked;
+    saveWpPrefs(); applyWallpaperPrefs();
+  });
+  $('wpHue').addEventListener('input', function () {
+    wpPrefs.hue = Number(this.value);
+    saveWpPrefs(); applyWallpaperPrefs();
+  });
+  $('wpReset').addEventListener('click', function () {
+    wpPrefs = { url: '', shade: null, blur: null, follow: true, hue: null, minimalClean: true };
+    saveWpPrefs(); clearAccent(); applySettings(); syncWpPanel();
+    toast('已恢复站长默认壁纸');
+  });
+  $('wpMinimal').addEventListener('click', function () {
+    $('wallpaperMask').hidden = true;
+    setMinimal(true);
+  });
+
+  /* 点时钟进出极简模式 */
+  els.clockBlock.title = '点击切换极简模式';
+  els.clockBlock.addEventListener('click', function () { setMinimal(!isMinimal()); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isMinimal()) setMinimal(false);
+  });
+  if (lsGet(LS_MINIMAL) === '1') document.body.classList.add('minimal');
 
   /* ---------------- 数据加载 ---------------- */
 

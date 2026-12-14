@@ -848,3 +848,61 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 
 .search-wrap { transition: margin-bottom .18s ease; }
 .search-wrap.engine-open { margin-bottom: 64px; }
+
+/* ---------- 壁纸库面板 ---------- */
+.wallpaper-modal { width: min(560px, calc(100vw - 32px)); max-height: 88dvh; overflow-y: auto; }
+.wp-section { padding: 14px 0; border-top: 1px solid var(--glass-border); }
+.wp-section-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 10px; }
+.wp-link { color: var(--blue-2); font-size: 13px; }
+.wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.wp-thumb {
+  position: relative; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden;
+  background-size: cover; background-position: center;
+  border: 2px solid transparent; transition: transform .15s ease, border-color .15s ease;
+}
+.wp-thumb:hover { transform: translateY(-2px); }
+.wp-thumb.is-active { border-color: var(--blue-2); }
+.wp-thumb-default { background: var(--page-bg); }
+.wp-thumb span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 8px 5px;
+  font-size: 12px; color: #fff; text-align: left;
+  background: linear-gradient(transparent, rgba(0,0,0,.55));
+}
+.wp-custom { display: flex; gap: 8px; margin-top: 10px; }
+.wp-custom input {
+  flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--glass-border); background: var(--glass); color: var(--text);
+}
+.wp-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.wp-row > span { flex: none; width: 150px; }
+.wp-row input[type="range"] { flex: 1; accent-color: var(--blue-2); }
+.wp-row b { flex: none; width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+.wp-check { justify-content: space-between; cursor: pointer; }
+.wp-check > span { width: auto; }
+.wp-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--blue-2); }
+.wp-hue {
+  -webkit-appearance: none; appearance: none; height: 14px; border-radius: 999px;
+  background: linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+}
+.wp-hue::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; border: 2px solid rgba(0,0,0,.25); cursor: pointer;
+}
+.wp-actions { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .wp-grid { grid-template-columns: repeat(3, 1fr); }
+  .wp-row > span { width: 110px; }
+}
+
+/* ---------- 极简模式：只有时钟 + 搜索 ---------- */
+.clock-block { cursor: pointer; }
+body.minimal .topbar,
+body.minimal .setup-banner,
+body.minimal .cat-slot,
+body.minimal .main-row,
+body.minimal .hitokoto-bar { display: none !important; }
+body.minimal .hero {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+body.minimal .search-wrap { width: min(640px, 92vw); }
