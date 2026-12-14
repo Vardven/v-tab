@@ -973,19 +973,8 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 }
 
 /* ---------- 极简模式：只有时钟 + 搜索 ---------- */
-.clock-block { cursor: pointer; position: relative; }
-.clock-block::after {
-  content: '点击切换极简模式';
-  position: absolute; left: 50%; top: calc(100% + 4px);
-  transform: translate(-50%, 4px);
-  padding: 5px 12px; border-radius: 999px;
-  background: var(--glass-strong); border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  font-size: 12px; color: var(--text); white-space: nowrap;
-  opacity: 0; pointer-events: none; z-index: 65;
-  transition: opacity .18s ease, transform .18s ease;
-}
-.clock-block:hover::after { opacity: 1; transform: translate(-50%, 0); }
+.clock-block { cursor: pointer; }
+
 body.minimal .topbar,
 body.minimal .cat-slot { visibility: hidden; } /* 占位保留，时钟/搜索不移位 */
 body.minimal .setup-banner,
