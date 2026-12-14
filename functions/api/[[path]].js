@@ -199,6 +199,7 @@ const TABLE_STATEMENTS = [
      description TEXT NOT NULL DEFAULT '',
      icon TEXT NOT NULL DEFAULT '',
      sort INTEGER NOT NULL DEFAULT 0,
+     is_private INTEGER NOT NULL DEFAULT 0,
      created_at TEXT NOT NULL DEFAULT (datetime('now'))
    )`,
   `CREATE TABLE IF NOT EXISTS settings (
@@ -247,6 +248,10 @@ function ensureDb(env) {
 
 async function initDb(env) {
   await env.DB.batch(TABLE_STATEMENTS.map((sql) => env.DB.prepare(sql)));
+  // 老库迁移：书签私密字段
+  try {
+    await env.DB.prepare('ALTER TABLE bookmarks ADD COLUMN is_private INTEGER NOT NULL DEFAULT 0').run();
+  } catch (e) { /* 列已存在 */ }
 
   const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM categories').first();
   if (row && row.n > 0) {
@@ -409,7 +414,7 @@ async function getCategories(env) {
 
 async function getBookmarks(env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, category_id, title, url, description, icon, sort, created_at
+    `SELECT id, category_id, title, url, description, icon, sort, is_private, created_at
      FROM bookmarks ORDER BY sort ASC, id ASC`,
   ).all();
   return results || [];
@@ -485,7 +490,7 @@ async function handlePublic(request, env) {
 
   const hidden = auth.authed ? new Set() : privateCategoryIds(categories);
   const visibleCategories = categories.filter((c) => !hidden.has(c.id));
-  const visibleBookmarks = bookmarks.filter((b) => !hidden.has(b.category_id));
+  const visibleBookmarks = bookmarks.filter((b) => !hidden.has(b.category_id) && (auth.authed || !b.is_private));
 
   const counts = new Map();
   for (const b of visibleBookmarks) counts.set(b.category_id, (counts.get(b.category_id) || 0) + 1);
@@ -679,7 +684,10 @@ async function validateBookmarkInput(env, input, existing) {
   let sort = input.sort !== undefined ? toInt(input.sort, 0) : existing?.sort;
   if (sort === undefined) sort = await nextSort(env, 'bookmarks', 'category_id', categoryId);
 
-  return { value: { category_id: categoryId, title, url, description, icon, sort } };
+  const isPrivate = input.is_private !== undefined
+    ? toBoolInt(input.is_private)
+    : existing?.is_private || 0;
+  return { value: { category_id: categoryId, title, url, description, icon, sort, is_private: isPrivate } };
 }
 
 async function handleCreateBookmark(request, env) {
@@ -688,9 +696,9 @@ async function handleCreateBookmark(request, env) {
   if (error) return fail(400, error);
   const now = new Date().toISOString();
   const result = await env.DB.prepare(
-    `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, now).run();
+    `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, is_private, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, now).run();
   const bookmark = { id: result.meta.last_row_id, ...value, created_at: now };
   return json({ ok: true, ...bookmark, bookmark }, 201);
 }
@@ -704,9 +712,9 @@ async function handleUpdateBookmark(request, env, id) {
   const { value, error } = await validateBookmarkInput(env, body, existing);
   if (error) return fail(400, error);
   await env.DB.prepare(
-    `UPDATE bookmarks SET category_id = ?, title = ?, url = ?, description = ?, icon = ?, sort = ?
+    `UPDATE bookmarks SET category_id = ?, title = ?, url = ?, description = ?, icon = ?, sort = ?, is_private = ?
      WHERE id = ?`,
-  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, targetId).run();
+  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, targetId).run();
   const bookmark = { id: targetId, ...value, created_at: existing.created_at };
   return json({ ok: true, ...bookmark, bookmark });
 }
@@ -1050,9 +1058,9 @@ async function handlePendingAction(request, env, id, action) {
 
   const now = new Date().toISOString();
   const inserted = await env.DB.prepare(
-    `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, now).run();
+    `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, is_private, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, now).run();
   await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
   const bookmark = { id: inserted.meta.last_row_id, ...value, created_at: now };
   return json({ ok: true, approved: id, ...bookmark, bookmark }, 201);

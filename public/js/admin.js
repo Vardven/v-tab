@@ -611,7 +611,8 @@
       '<button type="button" class="btn btn-ghost btn-sm" id="bmAiDesc">✨ AI 生成</button></span></label>' +
       '<label class="field"><span>分类 *</span><select id="bmCategory">' +
         categoryOptionsHtml(b ? b.category_id : ($('#bookmarkCategoryFilter').value || '')) + '</select></label>' +
-      '<label class="field"><span>图标</span><input id="bmIcon" type="text" value="' + esc(b ? b.icon : '') + '" placeholder="图标图片链接，留空自动抓取 favicon"></label>',
+      '<label class="field"><span>图标</span><input id="bmIcon" type="text" value="' + esc(b ? b.icon : '') + '" placeholder="图标图片链接，留空自动抓取 favicon"></label>' +
+      '<label class="check-row"><input type="checkbox" id="bmPrivate"' + (b && b.is_private ? ' checked' : '') + '><span>私密书签（未登录访客不可见）</span></label>',
       [
         { label: '取消', onClick: closeModal },
         {
@@ -630,6 +631,7 @@
               description: $('#bmDesc').value.trim(),
               category_id: isNaN(Number(categoryId)) ? categoryId : Number(categoryId),
               icon: $('#bmIcon').value.trim(),
+              is_private: $('#bmPrivate').checked ? 1 : 0,
               sort: isEdit ? (Number(b.sort) || 0)
                 : (siblings.length ? Math.max.apply(null, siblings.map(function (x) { return Number(x.sort) || 0; })) + 10 : 0)
             };
