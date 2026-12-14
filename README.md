@@ -130,3 +130,13 @@ npm run check  # node --check 校验后端 JS 语法
 - 私密分类仅登录后可见，其子分类即使标为公开也会一并隐藏。
 - 访客投稿默认关闭，在后台设置中开启 `allow_submit` 后，投稿进入待审列表，审核通过才成为正式书签。
 
+
+## 开源协议
+
+本项目采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-Hans) 许可证：
+
+- **不允许商用**；
+- **二次开发必须署名并感谢原作者**：修改、再发布或衍生作品必须在显著位置注明原作者 [Vardven](https://github.com/Vardven)、链接回原仓库并表示感谢，同时说明所做修改；
+- 衍生作品须以相同许可证发布。
+
+详见 [LICENSE](LICENSE)。
