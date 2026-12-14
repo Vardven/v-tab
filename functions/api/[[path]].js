@@ -1131,7 +1131,7 @@ function handleIcon(request) {
   const normalized = normalizeUrl(target);
   if (!normalized) return fail(400, '缺少合法的 url 参数');
   const { hostname } = new URL(normalized);
-  const location = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+  const location = hostname === 'baja-tab.pages.dev' || hostname === new URL(request.url).hostname ? '/favicon.png' : `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
   return new Response(null, {
     status: 302,
     headers: {
