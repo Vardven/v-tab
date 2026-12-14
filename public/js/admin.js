@@ -982,6 +982,13 @@
     if (modeBtn) {
       state.editMode = modeBtn.dataset.editMode;
       state.previewMode = state.editMode;
+      /* 分组显示方式双端独立：手机端首次进入时固化当前值，之后桌面改动不影响手机 */
+      if (state.editMode === 'mobile') {
+        ['category_position', 'category_flow', 'show_category_count'].forEach(function (k) {
+          if (!(k in state.draftMobile)) state.draftMobile[k] = state.draft[k];
+        });
+        updateDirtyUI();
+      }
       buildSettingsForm();
       renderPreview();
       return;
