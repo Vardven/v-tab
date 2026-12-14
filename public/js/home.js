@@ -1169,6 +1169,14 @@
   document.querySelector('.app').appendChild(drawerMask); /* 与抽屉同层级，避免模糊罩盖住抽屉 */
   drawerBtn.addEventListener('click', function () { document.body.classList.add('drawer-open'); });
   drawerMask.addEventListener('click', function () { document.body.classList.remove('drawer-open'); });
+  categoryNav.addEventListener('wheel', function (e) {
+    if (categoryNav.dataset.position !== 'left') return;
+    var max = categoryList.scrollHeight - categoryList.clientHeight;
+    if (max <= 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    categoryList.scrollTop += e.deltaY;
+  }, { passive: false });
   categoryList.addEventListener('click', function (e) {
     if (e.target.closest('.capsule') && !e.target.closest('.sub-menu')) {
       setTimeout(function () { document.body.classList.remove('drawer-open'); }, 60);
