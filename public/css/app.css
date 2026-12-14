@@ -448,7 +448,7 @@ html[data-theme="dark"] .capsule-count { color: var(--blue-1); background: rgba(
   flex-wrap: nowrap;
   gap: 4px;
   overflow-y: auto;
-  overflow-x: visible;
+  overflow-x: hidden;
   max-height: calc(100dvh - 322px);
   scrollbar-width: thin;
   margin: 0;
