@@ -1205,7 +1205,7 @@
             ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.45),0 14px 28px rgba(2,6,23,.55),0 24px 60px rgba(56,189,248,.45)' : 'none') + '">' +
             clockText() + '</div>' +
           '<div class="pv-screensaver-date">' + dateText() + '</div>' +
-          '<div class="pv-screensaver-text" style="font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-weight:' + (s.screensaver_bold ? '600' : '400') +
+          '<div class="pv-screensaver-text" style="color:' + esc(s.hitokoto_color || 'var(--accent)') + ';font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-weight:' + (s.screensaver_bold ? '600' : '400') +
             ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(125,211,252,.4),0 2px 0 rgba(37,99,235,.35),0 3px 1px rgba(2,6,23,.4),0 8px 18px rgba(2,6,23,.5),0 14px 36px rgba(56,189,248,.4)' : 'none') + '">' +
             esc(hitokoto) + '</div>' +
           '<div class="pv-screensaver-tip">屏保预览 · 点击任意处关闭</div>' +

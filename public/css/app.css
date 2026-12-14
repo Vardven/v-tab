@@ -797,10 +797,12 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 }
 .screensaver.is-bold .screensaver-clock,
 .screensaver.is-bold .screensaver-hitokoto {
-  font-family: var(--hitokoto-font, inherit); font-weight: 800; }
+  font-family: var(--hitokoto-font, inherit);
+  color: var(--hitokoto-color); font-weight: 800; }
 .screensaver.has-shadow .screensaver-clock,
 .screensaver.has-shadow .screensaver-hitokoto {
   font-family: var(--hitokoto-font, inherit);
+  color: var(--hitokoto-color);
   text-shadow:
     0 1px 0 rgba(186, 230, 253, .55),
     0 2px 0 rgba(125, 211, 252, .45),
@@ -814,11 +816,12 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 .screensaver-date { margin-top: 8px; font-size: clamp(15px, 2.6vw, 21px); letter-spacing: .14em; opacity: .82; }
 .screensaver-hitokoto {
   font-family: var(--hitokoto-font, inherit);
+  color: var(--hitokoto-color);
   margin: clamp(30px, 7vh, 64px) 0 0;
   font-size: clamp(21px, 4.2vw, 36px);
   line-height: 1.65;
 }
-.screensaver-from { margin: 14px 0 0 auto; width: fit-content; text-align: right; font-size: clamp(14px, 2.4vw, 18px); opacity: .75; }
+.screensaver-from { color: var(--hitokoto-color); margin: 14px 0 0 auto; width: fit-content; text-align: right; font-size: clamp(14px, 2.4vw, 18px); opacity: .75; }
 .screensaver-tip {
   position: absolute;
   bottom: calc(22px + env(safe-area-inset-bottom));
