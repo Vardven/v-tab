@@ -314,6 +314,7 @@ async function getSettings(env) {
     }
     settings[row.key] = coerceSetting(row.key, value);
   }
+  if (settings.site_name === 'Baja Tab') settings.site_name = 'V Tab';
   return settings;
 }
 
