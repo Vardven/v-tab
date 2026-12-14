@@ -1078,3 +1078,13 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
 body:not(.is-loaded) .content-row { visibility: hidden; }
 
 .search-wrap { position: relative; z-index: 80; }
+
+/* 分组列表滚动条隐藏（仍可滚轮/触摸滑动） */
+.cat-slot-left .category-list { scrollbar-width: none; }
+.cat-slot-left .category-list::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  body.cat-left .cat-slot-left .category-list {
+    max-height: 82dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}
