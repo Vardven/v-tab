@@ -14,6 +14,10 @@
 
 ![后台](docs/admin.webp)
 
+### 后台（手机端设置）
+
+![后台手机端设置](docs/admin-mobile.webp)
+
 ## 目录结构
 
 ```
