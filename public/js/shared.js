@@ -37,7 +37,7 @@
     card_title_size: 15,
     card_desc_size: 13,
     allow_submit: false,
-    mobile_overrides: '', global_font: '',
+    mobile_overrides: '', global_font: 'zenmaru',
     api_token: ''
   };
 
@@ -85,6 +85,7 @@
   /* 一言可选字体：value -> [名称, font-family, 需加载的 CSS] */
   var FONTS = [
     ['', '跟随全局', '', ''],
+    ['zenmaru', 'Zen Maru Gothic', '"Zen Maru Gothic","PingFang SC","Microsoft YaHei",sans-serif', 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap'],
     ['yahei', '微软雅黑', '"Microsoft YaHei","PingFang SC",sans-serif', ''],
     ['songti', '宋体', '"Songti SC","SimSun",serif', ''],
     ['mono', 'Mono', 'ui-monospace,"Cascadia Mono",Consolas,monospace', ''],
