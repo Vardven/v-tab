@@ -1071,7 +1071,7 @@
     var clockScale = mobile ? 0.52 : 0.62;
     var clockSize = Math.round((Number(s.clock_size) || 64) * clockScale);
     var clockColor = s.clock_color || 'inherit';
-    var clockShadow = s.clock_shadow ? '0 2px 14px rgba(0,0,0,.28)' : 'none';
+    var clockShadow = s.clock_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.4),0 14px 28px rgba(2,6,23,.45),0 24px 60px rgba(56,189,248,.4)' : 'none';
     var hitokoto = s.hitokoto_custom || '山重水复疑无路，柳暗花明又一村。';
 
     /* 分类胶囊：全部 + 顶级分类（含计数） */

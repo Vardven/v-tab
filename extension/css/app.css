@@ -195,7 +195,15 @@ html[data-theme="dark"] .icon-moon { display: none; }
 }
 .clock-block.is-bold .clock-time { font-weight: 800; }
 .clock-block:not(.is-bold) .clock-time { font-weight: 400; }
-.clock-block.has-shadow .clock-time { text-shadow: 0 4px 26px rgba(37, 99, 235, .38), 0 1px 3px rgba(15, 35, 80, .28); }
+.clock-block.has-shadow .clock-time { text-shadow:
+    0 1px 0 rgba(186, 230, 253, .55),
+    0 2px 0 rgba(125, 211, 252, .45),
+    0 3px 0 rgba(56, 189, 248, .40),
+    0 4px 0 rgba(37, 99, 235, .38),
+    0 6px 0 rgba(30, 64, 175, .35),
+    0 8px 2px rgba(2, 6, 23, .40),
+    0 14px 28px rgba(2, 6, 23, .45),
+    0 24px 60px rgba(56, 189, 248, .40); }
 .clock-date {
   margin-top: 4px;
   font-size: clamp(13px, calc(var(--clock-size) * .24), 22px);
@@ -204,7 +212,13 @@ html[data-theme="dark"] .icon-moon { display: none; }
   opacity: calc(var(--clock-opacity) * .78);
   letter-spacing: .06em;
 }
-.clock-block.has-shadow .clock-date { text-shadow: 0 2px 14px rgba(37, 99, 235, .35); }
+.clock-block.has-shadow .clock-date {
+  text-shadow:
+    0 1px 0 rgba(125, 211, 252, .40),
+    0 2px 0 rgba(37, 99, 235, .32),
+    0 3px 1px rgba(2, 6, 23, .35),
+    0 8px 18px rgba(2, 6, 23, .40);
+}
 
 /* ---------- 搜索 ---------- */
 .search-wrap { width: min(680px, 100%); }
