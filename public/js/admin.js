@@ -122,8 +122,8 @@
           key: 'card_style', label: '卡片样式', type: 'select',
           options: [['style1', '样式一（图标居中）'], ['style2', '样式二（图标＋描述）'], ['style3', '样式三（左侧色条）']]
         },
-        { key: 'grid_cols', label: '桌面端列数', type: 'range', min: 2, max: 8, step: 1, unit: '列' },
-        { key: 'mobile_grid_cols', label: '手机端列数', type: 'range', min: 1, max: 4, step: 1, unit: '列' },
+        { key: 'grid_cols', only: 'desktop', label: '桌面端列数', type: 'range', min: 2, max: 8, step: 1, unit: '列' },
+        { key: 'mobile_grid_cols', only: 'mobile', label: '手机端列数', type: 'range', min: 1, max: 4, step: 1, unit: '列' },
         { key: 'card_title_size', label: '卡片标题字号', type: 'range', min: 12, max: 20, step: 1, unit: 'px' },
         { key: 'card_desc_size', label: '卡片描述字号', type: 'range', min: 11, max: 18, step: 1, unit: 'px' },
         {
@@ -141,10 +141,10 @@
     {
       title: '壁纸与外观', hint: '桌面 / 手机壁纸与虚化可分别设置，夜间模式三档。',
       fields: [
-        { key: 'wallpaper', label: '桌面壁纸链接', type: 'text', placeholder: '图片 URL，留空使用纯色背景' },
-        { key: 'wallpaper_mobile', label: '手机壁纸链接', type: 'text', placeholder: '留空跟随桌面壁纸' },
-        { key: 'blur', label: '桌面壁纸虚化', type: 'range', min: 0, max: 30, step: 1, unit: 'px' },
-        { key: 'blur_mobile', label: '手机壁纸虚化', type: 'blurMobile', min: 0, max: 30, step: 1, unit: 'px', help: '勾选「跟随桌面」则与桌面虚化一致。' },
+        { key: 'wallpaper', only: 'desktop', label: '桌面壁纸链接', type: 'text', placeholder: '图片 URL，留空使用纯色背景' },
+        { key: 'wallpaper_mobile', only: 'mobile', label: '手机壁纸链接', type: 'text', placeholder: '留空跟随桌面壁纸' },
+        { key: 'blur', only: 'desktop', label: '桌面壁纸虚化', type: 'range', min: 0, max: 30, step: 1, unit: 'px' },
+        { key: 'blur_mobile', only: 'mobile', label: '手机壁纸虚化', type: 'blurMobile', min: 0, max: 30, step: 1, unit: 'px', help: '勾选「跟随桌面」则与桌面虚化一致。' },
         {
           key: 'dark_mode', label: '夜间模式', type: 'select',
           options: [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']]
@@ -897,7 +897,7 @@
         '<h3>' + esc(group.title) + '</h3><span class="settings-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
         '<div class="settings-group-body"' + (open ? '' : ' hidden') + '>' +
         (group.hint ? '<p class="group-hint">' + esc(group.hint) + '</p>' : '') +
-        group.fields.map(function (f) {
+        group.fields.filter(function (f) { return !f.only || f.only === state.editMode; }).map(function (f) {
           var wide = (f.type === 'text' || f.type === 'textarea' || f.type === 'token' || f.type === 'color' || f.type === 'font')
             ? ' setting-control--wide' : '';
           var sw = f.type === 'switch' ? ' setting-control--switch' : '';
