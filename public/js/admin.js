@@ -1,12 +1,12 @@
 'use strict';
-/* Baja Tab 后台（原创实现）
+/* V Tab（微书签管理） 后台（原创实现）
  * 依赖 ../js/shared.js 提供的 window.BajaShared.DEFAULT_SETTINGS / ENGINES（按契约只读引用）。
  * 若 shared.js 尚未就绪，则用契约默认值兜底，保证后台可用。 */
 (function () {
   var Shared = window.BajaShared || {};
 
   var FALLBACK_DEFAULTS = {
-    site_name: 'Baja Tab', site_description: '', logo_url: '',
+    site_name: 'V Tab（微书签管理）', site_description: '', logo_url: '',
     github_url: 'https://github.com/Vardven/baja-tab',
     show_clock: true, clock_size: 64, clock_color: '', clock_opacity: 100,
     clock_shadow: true, clock_bold: true,
@@ -60,7 +60,7 @@
     {
       title: '全局设置', global: true, hint: '两端共用，只在桌面端设置里改：站名、描述、品牌入口、投稿与扩展 Token。描述会作为浏览器标题后缀，并在访客首次打开时以站点公告弹窗展示。',
       fields: [
-        { key: 'site_name', label: '站点名称', type: 'text', placeholder: 'Baja Tab' },
+        { key: 'site_name', label: '站点名称', type: 'text', placeholder: 'V Tab（微书签管理）' },
         { key: 'site_description', label: '站点描述 / 公告内容', type: 'textarea', placeholder: '留空则不弹公告；填写后访客首次打开会看到站点公告' },
         { key: 'logo_url', label: 'Logo 图片链接', type: 'text', placeholder: '留空显示文字站名，填写链接显示图片', help: '左上角 Logo：填链接显示图片，留空显示文字站名。' },
         { key: 'github_url', label: 'GitHub 链接', type: 'text', placeholder: 'https://github.com/…' },
@@ -453,7 +453,7 @@
     var badge = $('#navCountPending');
     badge.hidden = !state.pending.length;
     badge.textContent = state.pending.length;
-    $('#sidebarSiteName').textContent = state.settings.site_name || 'Baja Tab';
+    $('#sidebarSiteName').textContent = state.settings.site_name || 'V Tab（微书签管理）';
   }
 
   function renderAll() {

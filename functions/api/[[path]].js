@@ -17,7 +17,7 @@ const MAX_BODY_BYTES = 10 * 1024 * 1024;
 
 // 与前端 shared.js 的 DEFAULT_SETTINGS 保持一致（契约约定）；后端以此为默认值合并已存设置。
 const DEFAULT_SETTINGS = {
-  site_name: 'Baja Tab',
+  site_name: 'V Tab（微书签管理）',
   site_description: '',
   logo_url: '',
   github_url: 'https://github.com/Vardven/baja-tab',

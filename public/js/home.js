@@ -1,4 +1,4 @@
-/* Baja Tab 首页逻辑：渲染 /api/public 数据，时钟、搜索、分类、卡片、一言屏保、公告、投稿。 */
+/* V Tab（微书签管理） 首页逻辑：渲染 /api/public 数据，时钟、搜索、分类、卡片、一言屏保、公告、投稿。 */
 (function () {
   'use strict';
 

@@ -1,13 +1,13 @@
-/* Baja Tab 扩展后台：右键菜单收藏 */
+/* V Tab（微书签管理） 扩展后台：右键菜单收藏 */
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'baja-save-page',
-    title: '收藏此页到 Baja Tab',
+    title: '收藏此页到 V Tab（微书签管理）',
     contexts: ['page']
   });
   chrome.contextMenus.create({
     id: 'baja-save-link',
-    title: '收藏此链接到 Baja Tab',
+    title: '收藏此链接到 V Tab（微书签管理）',
     contexts: ['link']
   });
 });

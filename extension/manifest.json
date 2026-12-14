@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Baja Tab",
+  "name": "V Tab 微书签管理",
   "version": "1.0.0",
-  "description": "Baja Tab 书签导航：新标签页与网站共用同一份数据，一键收藏当前页。",
+  "description": "V Tab（微书签管理） 书签导航：新标签页与网站共用同一份数据，一键收藏当前页。",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "收藏到 Baja Tab",
+    "default_title": "收藏到 V Tab（微书签管理）",
     "default_icon": "icon.png"
   },
   "options_page": "options.html",

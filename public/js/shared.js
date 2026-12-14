@@ -1,9 +1,9 @@
-/* Baja Tab 共享层：设置默认值、搜索引擎、通用工具。首页与后台共用。 */
+/* V Tab（微书签管理） 共享层：设置默认值、搜索引擎、通用工具。首页与后台共用。 */
 (function () {
   'use strict';
 
   var DEFAULT_SETTINGS = {
-    site_name: 'Baja Tab',
+    site_name: 'V Tab（微书签管理）',
     site_description: '',
     logo_url: '',
     github_url: 'https://github.com/Vardven/baja-tab',

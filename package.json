@@ -2,7 +2,7 @@
   "name": "baja-tab",
   "version": "1.0.0",
   "private": true,
-  "description": "Baja Tab —— 自托管书签导航站（Cloudflare Pages + Functions + D1 + KV，原生 JS 无构建）",
+  "description": "V Tab（微书签管理） —— 自托管书签导航站（Cloudflare Pages + Functions + D1 + KV，原生 JS 无构建）",
   "type": "module",
   "scripts": {
     "dev": "wrangler pages dev public",
