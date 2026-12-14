@@ -2,15 +2,17 @@
 
 自托管书签导航站，跑在 Cloudflare Pages 上：静态前端 + Pages Functions 后端 + D1 数据库 + KV。原生 JS、无构建步骤，代码全部原创。
 
-功能概览：分类（支持子分类与私密分类）/ 书签管理、首页时钟与一言、全屏屏保、壁纸与虚化、深色模式、站外搜索、访客投稿（可开关）、导入 / 导出（兼容 iori-nav 导出格式）、API Token 供浏览器扩展调用。
+功能概览：分类（支持子分类与私密分类）/ 书签管理、首页时钟与一言、全屏屏保、前端壁纸库（免登录换壁纸、遮罩 / 模糊、主题色跟随壁纸）、极简模式（点时钟只留时间与搜索框）、深色模式、站外搜索、访客投稿（可开关）、导入 / 导出（兼容 iori-nav 导出格式）、配套浏览器扩展（新标签页与网站共用数据）。
 
 ## 目录结构
 
 ```
 public/                 静态前端（首页、后台管理页）
 functions/api/[[path]].js   后端单入口，路由全部 /api/*
+extension/              浏览器扩展（Manifest V3，新标签页 + 一键收藏）
+scripts/sync-extension.sh   把网站前端同步进扩展目录
 schema.sql              数据库结构（后端首次访问会自动建表，此文件供手动初始化参考）
-wrangler.toml           Pages 配置与 D1 / KV 绑定
+wrangler.example.toml   Pages 配置模板（复制为 wrangler.toml 后填自己的 D1 / KV id，真实配置不进 Git）
 ```
 
 ## 部署步骤
@@ -24,9 +26,9 @@ npx wrangler d1 create baja-tab
 npx wrangler kv namespace create KV
 ```
 
-### 2. 填写绑定 id
+### 2. 配置绑定
 
-把上一步输出的 `database_id` 和 KV 的 `id` 填进 `wrangler.toml` 里两处占位符（`REPLACE_WITH_D1_DATABASE_ID` / `REPLACE_WITH_KV_NAMESPACE_ID`）。绑定名不要改：D1 必须是 `DB`，KV 必须是 `KV`。
+生产环境的 D1 / KV 绑定在 Cloudflare 控制台的 Pages 项目里配置（见下一步），真实资源 id 不需要进仓库。本地开发时把 `wrangler.example.toml` 复制为 `wrangler.toml`，填上自己的 `database_id` 和 KV `id`（该文件已被 .gitignore 忽略）。绑定名不要改：D1 必须是 `DB`，KV 必须是 `KV`。
 
 ### 3. 部署到 Cloudflare Pages
 
@@ -54,6 +56,22 @@ npm run deploy   # 即 wrangler pages deploy public
 ```bash
 npx wrangler d1 execute baja-tab --remote --file schema.sql
 ```
+
+## 浏览器扩展
+
+`extension/` 是配套的 Manifest V3 扩展，与网站共用同一份书签数据：
+
+- **新标签页**：打开即是 Baja Tab 首页（时钟、搜索、分类、壁纸库、极简模式与网站一致），含私密分类；断网时显示本地缓存。
+- **一键收藏**：点扩展图标，把当前页存进指定分类（可填描述）。
+- **右键收藏**：页面或链接右键菜单「收藏到 Baja Tab」。
+
+安装步骤：
+
+1. 在站点后台「站点设置」里生成 API Token。
+2. 打开浏览器扩展管理页（`chrome://extensions`），开启「开发者模式」，「加载已解压的扩展程序」选择本仓库的 `extension/` 文件夹。
+3. 首次打开新标签页会跳到扩展设置页，填写站点地址（如 `https://tab.example.com`）和 API Token，保存并测试连接。
+
+扩展的新标签页 UI 由网站前端同步生成：改完 `public/` 后运行 `scripts/sync-extension.sh` 再重新加载扩展。Token 只存在浏览器本地（chrome.storage），不经过第三方。
 
 ## 本地开发
 
