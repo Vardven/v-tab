@@ -370,6 +370,7 @@ textarea { resize: vertical; min-height: 64px; }
   background: rgba(8, 10, 18, .72); color: #fff; padding: 24px; cursor: pointer;
 }
 .pv-screensaver-time { font-size: 54px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pv-screensaver-date { font-size: 15px; opacity: .85; margin-top: -8px; }
 .pv-screensaver-text { font-size: 17px; max-width: 90%; line-height: 1.7; }
 .pv-screensaver-tip { font-size: 12px; opacity: .65; }
 

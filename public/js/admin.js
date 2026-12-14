@@ -1162,6 +1162,7 @@
           '<div class="pv-screensaver-time" style="font-weight:' + (s.screensaver_bold ? '700' : '400') +
             ';text-shadow:' + (s.screensaver_shadow ? '0 3px 20px rgba(0,0,0,.55)' : 'none') + '">' +
             clockText() + '</div>' +
+          '<div class="pv-screensaver-date">' + dateText() + '</div>' +
           '<div class="pv-screensaver-text" style="font-weight:' + (s.screensaver_bold ? '600' : '400') +
             ';text-shadow:' + (s.screensaver_shadow ? '0 2px 14px rgba(0,0,0,.55)' : 'none') + '">' +
             esc(hitokoto) + '</div>' +
