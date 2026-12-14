@@ -367,12 +367,16 @@ textarea { resize: vertical; min-height: 64px; }
 .pv-screensaver {
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; text-align: center;
-  background: rgba(8, 10, 18, .72); color: #fff; padding: 24px; cursor: pointer;
+  background:
+    radial-gradient(420px 260px at 20% 8%, rgba(56, 189, 248, .30), transparent 60%),
+    radial-gradient(420px 260px at 84% 92%, rgba(37, 99, 235, .34), transparent 60%),
+    linear-gradient(160deg, rgb(6, 14, 32), rgb(10, 26, 58));
+  color: #fff; padding: 24px; cursor: pointer;
 }
 .pv-screensaver-time { font-size: 54px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pv-screensaver-date { font-size: 15px; opacity: .85; margin-top: -8px; }
 .pv-screensaver-text { font-size: 17px; max-width: 90%; line-height: 1.7; }
-.pv-screensaver-tip { font-size: 12px; opacity: .65; }
+.pv-screensaver-tip { position: absolute; bottom: 16px; left: 0; right: 0; font-size: 12px; opacity: .65; }
 
 /* 预览卡片动画（点选即播，不受减弱动效设置影响） */
 @keyframes pv-slideUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
