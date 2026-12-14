@@ -15,6 +15,19 @@ schema.sql              数据库结构（后端首次访问会自动建表，�
 wrangler.example.toml   Pages 配置模板（复制为 wrangler.toml 后填自己的 D1 / KV id，真实配置不进 Git）
 ```
 
+## 一键部署
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Vardven/baja-tab)
+
+点按钮按向导走：Cloudflare 会把本仓库克隆到你的 GitHub 并创建 Pages 项目。**部署完还差一步绑定**（一键部署不会自动建数据库）：
+
+1. 在 Cloudflare 控制台创建 D1 数据库和 KV 命名空间（名字随意）；
+2. 打开 Pages 项目 **Settings → Functions → Bindings**，添加 D1 绑定（变量名 `DB`）和 KV 绑定（变量名 `KV`），Production 和 Preview 都要绑；
+3. 可选：再加一个 Workers AI 绑定（变量名 `AI`），开启后台 AI 生成书签描述；
+4. 重新部署一次，打开站点进 `/admin/` 设置管理员密码即可，数据表首次访问自动创建。
+
+不想用一键部署的，按下面手动步骤来。
+
 ## 部署步骤
 
 ### 1. 创建 D1 数据库和 KV 命名空间
