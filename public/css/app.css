@@ -1108,3 +1108,5 @@ body:not(.is-loaded) .content-row { visibility: hidden; }
 .clock-date[hidden], .screensaver-date[hidden] { display: none !important; }
 
 .hitokoto-bar[hidden] { display: none !important; }
+
+body { font-family: var(--global-font, inherit); }

@@ -64,6 +64,7 @@
         { key: 'site_description', label: '站点描述 / 公告内容', type: 'textarea', placeholder: '留空则不弹公告；填写后访客首次打开会看到站点公告' },
         { key: 'logo_url', label: 'Logo 图片链接', type: 'text', placeholder: '留空显示文字站名，填写链接显示图片', help: '左上角 Logo：填链接显示图片，留空显示文字站名。' },
         { key: 'github_url', label: 'GitHub 链接', type: 'text', placeholder: 'https://github.com/…' },
+        { key: 'global_font', label: '全局字体', type: 'font', help: '全站默认字体；时钟/一言单独设置字体时以各自为准。' },
         { key: 'allow_submit', label: '允许访客投稿', type: 'switch', help: '开启后访客可提交书签，投稿进入「待审投稿」审核。' },
         { key: 'api_token', label: 'API Token', type: 'token', help: '供浏览器扩展同步使用：请求头 Authorization: Bearer <Token>。留空则禁用 Token 鉴权。保存后生效，请勿泄露。' }
       ]
@@ -873,7 +874,7 @@
   }
 
   var openGroups = {};
-  var GLOBAL_KEYS = { site_name:1, site_description:1, logo_url:1, github_url:1, api_token:1, allow_submit:1 };
+  var GLOBAL_KEYS = { global_font:1, site_name:1, site_description:1, logo_url:1, github_url:1, api_token:1, allow_submit:1 };
   function parseMobileOverrides(v) {
     if (!v) return {};
     if (typeof v === 'object') return Object.assign({}, v);

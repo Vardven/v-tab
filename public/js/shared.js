@@ -37,7 +37,7 @@
     card_title_size: 15,
     card_desc_size: 13,
     allow_submit: false,
-    mobile_overrides: '',
+    mobile_overrides: '', global_font: '',
     api_token: ''
   };
 

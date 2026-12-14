@@ -53,6 +53,7 @@ const DEFAULT_SETTINGS = {
   allow_submit: false,
   api_token: '',
   mobile_overrides: '',
+  global_font: '',
 };
 
 // ---------------------------------------------------------------------------
