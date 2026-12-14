@@ -717,8 +717,8 @@
     state.hitokotoText = text;
     state.hitokotoFrom = from || '';
     els.hitokotoText.textContent = text;
-    els.hitokotoFrom.textContent = from || '';
-    els.hitokotoFrom.hidden = !from;
+    els.hitokotoFrom.textContent = '';
+    els.hitokotoFrom.hidden = true; /* 底部一言不显示作者，全屏屏保才显示 */
     els.hitokotoBar.hidden = false;
   }
 
