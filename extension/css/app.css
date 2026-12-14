@@ -1088,3 +1088,10 @@ body:not(.is-loaded) .content-row { visibility: hidden; }
     overscroll-behavior: contain;
   }
 }
+
+/* 屏保时钟跟随时钟字体/颜色，日期跟随时钟，一言水平居中 */
+.screensaver-clock { font-family: var(--clock-font, inherit); color: var(--clock-color); }
+.screensaver-date { font-family: var(--clock-font, inherit); color: var(--clock-color); }
+.screensaver-hitokoto { width: 100%; text-align: center; }
+.screensaver.is-bold .screensaver-clock { font-family: var(--clock-font, inherit); color: var(--clock-color); }
+.screensaver.has-shadow .screensaver-clock { font-family: var(--clock-font, inherit); color: var(--clock-color); }
