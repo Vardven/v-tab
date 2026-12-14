@@ -804,9 +804,11 @@
 
   /* ---------- 站点设置表单 ---------- */
   function isDirty() {
-    return Object.keys(DEFAULT_SETTINGS).some(function (k) {
+    if (Object.keys(DEFAULT_SETTINGS).some(function (k) {
       return String(state.draft[k]) !== String(state.settings[k]);
-    });
+    })) return true;
+    return JSON.stringify(state.draftMobile || {}) !==
+      JSON.stringify(parseMobileOverrides(state.settings.mobile_overrides));
   }
   function updateDirtyUI() {
     var dirty = isDirty();
