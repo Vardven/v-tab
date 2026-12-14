@@ -1206,6 +1206,7 @@
 
       renderCategories();
       renderGrid(true);
+      document.body.classList.add('is-loaded');
       loadHitokoto();
       maybeShowAnnouncement();
     }).catch(function (err) {
@@ -1267,6 +1268,7 @@
         applySettings();
         renderCategories();
         renderGrid(false);
+        document.body.classList.add('is-loaded');
         loadHitokoto();
       } else if (msg.type === 'baja-preview-screensaver') {
         openScreensaver(false);

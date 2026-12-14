@@ -1070,3 +1070,6 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
   }
   body.drawer-open .cat-drawer-mask { opacity: 1; pointer-events: auto; }
 }
+
+/* 数据加载前不显示空的左侧分组面板 */
+body:not(.is-loaded) .cat-slot-left { visibility: hidden; }
