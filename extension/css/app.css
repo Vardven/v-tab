@@ -1046,7 +1046,7 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
 /* 手机端左侧分类收纳抽屉 */
 .cat-drawer-btn { display: none; }
 @media (max-width: 640px) {
-  .clock-time { white-space: nowrap; font-size: min(var(--clock-size), 11.5vw); }
+  .clock-time { white-space: nowrap; font-size: var(--clock-size); }
   body.cat-left .cat-drawer-btn {
     display: inline-flex; align-items: center; gap: 6px;
     margin: 12px 0 0; padding: 8px 20px; border-radius: 999px; position: relative; z-index: 1; align-self: flex-start;
