@@ -627,6 +627,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   padding: 8px 22px;
   border-radius: 999px;
   font-size: var(--hitokoto-size);
+  font-family: var(--hitokoto-font, inherit);
   line-height: 1.6;
   color: var(--hitokoto-color);
   text-align: center;
@@ -795,9 +796,11 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   letter-spacing: .05em;
 }
 .screensaver.is-bold .screensaver-clock,
-.screensaver.is-bold .screensaver-hitokoto { font-weight: 800; }
+.screensaver.is-bold .screensaver-hitokoto {
+  font-family: var(--hitokoto-font, inherit); font-weight: 800; }
 .screensaver.has-shadow .screensaver-clock,
 .screensaver.has-shadow .screensaver-hitokoto {
+  font-family: var(--hitokoto-font, inherit);
   text-shadow:
     0 1px 0 rgba(186, 230, 253, .55),
     0 2px 0 rgba(125, 211, 252, .45),
@@ -810,6 +813,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 }
 .screensaver-date { margin-top: 8px; font-size: clamp(15px, 2.6vw, 21px); letter-spacing: .14em; opacity: .82; }
 .screensaver-hitokoto {
+  font-family: var(--hitokoto-font, inherit);
   margin: clamp(30px, 7vh, 64px) 0 0;
   font-size: clamp(21px, 4.2vw, 36px);
   line-height: 1.65;

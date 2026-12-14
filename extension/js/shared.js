@@ -33,7 +33,7 @@
     blur_mobile: '',
     dark_mode: 'auto',
     title_size: 28,
-    hitokoto_size: 16, hitokoto_color: '',
+    hitokoto_size: 16, hitokoto_color: '', hitokoto_font: '',
     card_title_size: 15,
     card_desc_size: 13,
     allow_submit: false,
@@ -79,6 +79,38 @@
       icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
     }
   ];
+
+
+  /* 一言可选字体：value -> [名称, font-family, 需加载的 CSS] */
+  var FONTS = [
+    ['', '跟随全局', '', ''],
+    ['yahei', '微软雅黑', '"Microsoft YaHei","PingFang SC",sans-serif', ''],
+    ['songti', '宋体', '"Songti SC","SimSun",serif', ''],
+    ['mono', 'Mono', 'ui-monospace,"Cascadia Mono",Consolas,monospace', ''],
+    ['wenkai', '霞鹜文楷', '"LXGW WenKai",serif', 'https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css'],
+    ['notoserif', '思源宋体', '"Noto Serif SC",serif', 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap'],
+    ['mashan', '马善政体', '"Ma Shan Zheng",cursive', 'https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap'],
+    ['zhimang', '志莽行书', '"Zhi Mang Xing",cursive', 'https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap'],
+    ['longcang', '龙藏体', '"Long Cang",cursive', 'https://fonts.googleapis.com/css2?family=Long+Cang&display=swap'],
+    ['kuaile', '站酷快乐体', '"ZCOOL KuaiLe",sans-serif', 'https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap'],
+    ['qingke', '站酷庆科黄油体', '"ZCOOL QingKe HuangYou",sans-serif', 'https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap']
+  ];
+  function fontById(id) {
+    for (var i = 0; i < FONTS.length; i += 1) if (FONTS[i][0] === id) return FONTS[i];
+    return FONTS[0];
+  }
+  var loadedFontCss = {};
+  function loadFont(id) {
+    var f = fontById(id);
+    if (f[3] && !loadedFontCss[f[3]]) {
+      loadedFontCss[f[3]] = true;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = f[3];
+      document.head.appendChild(link);
+    }
+    return f;
+  }
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -138,6 +170,9 @@
   window.BajaShared = {
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     ENGINES: ENGINES,
+    FONTS: FONTS,
+    fontById: fontById,
+    loadFont: loadFont,
     esc: esc,
     api: api
   };

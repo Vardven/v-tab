@@ -237,6 +237,9 @@
     else root.setProperty('--hitokoto-color', 'var(--blue-2)');
     root.setProperty('--title-size', clampNum(s.title_size, 28, 14, 64) + 'px');
     root.setProperty('--hitokoto-size', clampNum(s.hitokoto_size, 16, 10, 36) + 'px');
+    var hitokotoFont = Shared.loadFont(s.hitokoto_font);
+    if (hitokotoFont[2]) root.setProperty('--hitokoto-font', hitokotoFont[2]);
+    else root.removeProperty('--hitokoto-font');
     root.setProperty('--card-title-size', clampNum(s.card_title_size, 15, 10, 28) + 'px');
     root.setProperty('--card-desc-size', clampNum(s.card_desc_size, 13, 9, 24) + 'px');
     root.setProperty('--grid-cols', String(Math.round(clampNum(s.grid_cols, 5, 1, 10))));

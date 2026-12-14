@@ -18,7 +18,7 @@
     card_animation: 'slideUp', respect_reduced_motion: false,
     wallpaper: '', wallpaper_mobile: '', blur: 0, blur_mobile: '',
     dark_mode: 'auto',
-    title_size: 28, hitokoto_size: 16, hitokoto_color: '', card_title_size: 15, card_desc_size: 13,
+    title_size: 28, hitokoto_size: 16, hitokoto_color: '', hitokoto_font: '', card_title_size: 15, card_desc_size: 13,
     allow_submit: false, api_token: ''
   };
   var DEFAULT_SETTINGS = Object.assign({}, FALLBACK_DEFAULTS, Shared.DEFAULT_SETTINGS || {});
@@ -79,6 +79,7 @@
         { key: 'hitokoto_custom', label: '自定义一言', type: 'text', placeholder: '留空使用一言接口；填写则固定显示这句', help: '纯文本展示，不跳转。' },
         { key: 'hitokoto_size', label: '一言字号', type: 'range', min: 12, max: 24, step: 1, unit: 'px' },
         { key: 'hitokoto_color', label: '一言颜色', type: 'color', help: '留空跟随主题色（壁纸主题色）。' },
+        { key: 'hitokoto_font', label: '一言字体', type: 'font' },
         { key: 'hide_hitokoto', label: '隐藏一言', type: 'switch' },
         { key: 'screensaver_shadow', label: '屏保阴影', type: 'switch', help: '全屏屏保中时间与一言的阴影。' },
         { key: 'screensaver_bold', label: '屏保粗体', type: 'switch' }
@@ -822,6 +823,15 @@
           (String(value) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
       }).join('') + '</select>';
     }
+    if (f.type === 'font') {
+      return '<div class="font-grid">' + Shared.FONTS.map(function (font) {
+        Shared.loadFont(font[0]);
+        return '<button type="button" class="font-option' +
+          (String(value || '') === font[0] ? ' is-active' : '') +
+          '" data-font-pick="' + esc(font[0]) + '" style="font-family:' +
+          esc(font[2] || 'inherit') + '">' + esc(font[1]) + '</button>';
+      }).join('') + '</div>';
+    }
     if (f.type === 'color') {
       var colorVal = /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#4f6df5';
       return '<div class="color-row">' +
@@ -850,7 +860,7 @@
       return '<div class="settings-group"><h3>' + esc(group.title) + '</h3>' +
         (group.hint ? '<p class="group-hint">' + esc(group.hint) + '</p>' : '') +
         group.fields.map(function (f) {
-          var wide = (f.type === 'text' || f.type === 'textarea' || f.type === 'token' || f.type === 'color')
+          var wide = (f.type === 'text' || f.type === 'textarea' || f.type === 'token' || f.type === 'color' || f.type === 'font')
             ? ' setting-control--wide' : '';
           var sw = f.type === 'switch' ? ' setting-control--switch' : '';
           return '<div class="setting-row">' +
@@ -926,6 +936,12 @@
   });
 
   $('#settingsForm').addEventListener('click', function (e) {
+    var fontBtn = e.target.closest('[data-font-pick]');
+    if (fontBtn) {
+      setDraft('hitokoto_font', fontBtn.dataset.fontPick);
+      buildSettingsForm();
+      return;
+    }
     var clearBtn = e.target.closest('[data-color-clear]');
     if (clearBtn) {
       var key = clearBtn.dataset.colorClear;
@@ -1165,7 +1181,8 @@
       : '<div class="pv-content">' + cardsHtml + '</div>';
 
     var hitokotoHtml = s.hide_hitokoto ? ''
-      : '<div class="pv-hitokoto" data-pv-hitokoto title="点开屏保预览" style="color:' + esc(s.hitokoto_color || 'var(--accent)') + ';font-size:' +
+      : '<div class="pv-hitokoto" data-pv-hitokoto title="点开屏保预览" style="color:' + esc(s.hitokoto_color || 'var(--accent)') +
+          ';font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-size:' +
           Math.max(11, Math.round((Number(s.hitokoto_size) || 16) * 0.9)) + 'px">' +
           esc(hitokoto) + '</div>';
 
@@ -1188,7 +1205,7 @@
             ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.45),0 14px 28px rgba(2,6,23,.55),0 24px 60px rgba(56,189,248,.45)' : 'none') + '">' +
             clockText() + '</div>' +
           '<div class="pv-screensaver-date">' + dateText() + '</div>' +
-          '<div class="pv-screensaver-text" style="font-weight:' + (s.screensaver_bold ? '600' : '400') +
+          '<div class="pv-screensaver-text" style="font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-weight:' + (s.screensaver_bold ? '600' : '400') +
             ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(125,211,252,.4),0 2px 0 rgba(37,99,235,.35),0 3px 1px rgba(2,6,23,.4),0 8px 18px rgba(2,6,23,.5),0 14px 36px rgba(56,189,248,.4)' : 'none') + '">' +
             esc(hitokoto) + '</div>' +
           '<div class="pv-screensaver-tip">屏保预览 · 点击任意处关闭</div>' +

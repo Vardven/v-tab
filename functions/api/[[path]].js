@@ -47,7 +47,7 @@ const DEFAULT_SETTINGS = {
   blur_mobile: '', // 空表示跟随 blur
   dark_mode: 'auto', // auto / light / dark
   title_size: 28,
-  hitokoto_size: 16, hitokoto_color: '',
+  hitokoto_size: 16, hitokoto_color: '', hitokoto_font: '',
   card_title_size: 15,
   card_desc_size: 13,
   allow_submit: false,
