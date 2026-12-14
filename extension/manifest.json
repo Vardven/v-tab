@@ -3,10 +3,31 @@
   "name": "Baja Tab",
   "version": "1.0.0",
   "description": "Baja Tab 书签导航：新标签页与网站共用同一份数据，一键收藏当前页。",
-  "chrome_url_overrides": { "newtab": "newtab.html" },
-  "action": { "default_popup": "popup.html", "default_title": "收藏到 Baja Tab" },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "收藏到 Baja Tab",
+    "default_icon": "icon.png"
+  },
   "options_page": "options.html",
-  "background": { "service_worker": "background.js" },
-  "permissions": ["storage", "contextMenus", "activeTab", "tabs"],
-  "host_permissions": ["https://*/*", "http://*/*"]
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  }
 }
