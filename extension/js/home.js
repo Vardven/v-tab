@@ -1061,7 +1061,8 @@
     $('wpBlurVal').textContent = $('wpBlur').value;
     $('wpFollow').checked = !!wpPrefs.follow;
     $('wpMinimalClean').checked = wpPrefs.minimalClean !== false;
-    $('wpHue').value = wpPrefs.hue === null || wpPrefs.hue === undefined ? 217 : wpPrefs.hue;
+    $('wpHue').value = wpPrefs.hue === null || wpPrefs.hue === undefined ? 240 : wpPrefs.hue;
+    $('wpHueVal').textContent = $('wpHue').value;
     renderWpGrid();
   }
 
@@ -1112,6 +1113,7 @@
   });
   $('wpHue').addEventListener('input', function () {
     wpPrefs.hue = Number(this.value);
+    $('wpHueVal').textContent = this.value;
     saveWpPrefs(); applyWallpaperPrefs();
   });
   $('wpReset').addEventListener('click', function () {

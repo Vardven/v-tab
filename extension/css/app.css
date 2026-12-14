@@ -733,6 +733,30 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 }
 .btn-ghost:hover { background: var(--hover-bg); }
 
+/* 主题设置：右上角下拉面板，背景透明可实时看主题变化 */
+#wallpaperMask {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 76px 20px 20px;
+}
+#wallpaperMask .wallpaper-modal {
+  width: min(400px, 100%);
+  max-height: calc(100dvh - 96px);
+  transform-origin: top right;
+  animation: wp-drop .22s cubic-bezier(.22, .9, .3, 1) both;
+}
+@keyframes wp-drop {
+  from { opacity: 0; transform: translateY(-10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  #wallpaperMask { padding: 68px 12px 12px; }
+  #wallpaperMask .wallpaper-modal { width: 100%; }
+}
+
 /* 公告 */
 .announce-head { display: flex; align-items: center; gap: 12px; }
 .announce-horn {
