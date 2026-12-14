@@ -8,7 +8,7 @@ cp public/js/home.js extension/js/home.js
 sed -e 's|/css/app.css|css/app.css|' \
     -e 's|/js/shared.js|js/shared.js|' \
     -e 's|/js/home.js|js/home.js|' \
-    -e 's|<script src="js/shared.js"></script>|<script src="config.js"></script><script src="js/shared.js"></script>|' \
+    -e 's|<script src="js/shared.js|<script src="config.js"></script><script src="js/shared.js|' \
     -e 's|href="/admin/"|href="#" id="adminBtnExt"|' \
     public/index.html > extension/newtab.html
 echo "extension synced"
