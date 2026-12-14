@@ -431,7 +431,10 @@ html[data-theme="dark"] .capsule-count { color: var(--blue-1); background: rgba(
 .cat-slot-left { width: auto; flex: none; align-items: stretch; }
 .cat-slot-left:empty { display: none; }
 .cat-slot-left .category-nav {
-  height: 100%;
+  height: auto;
+  max-height: calc(100dvh - 300px);
+  min-height: 120px;
+  display: flex;
   padding: 10px;
   border-radius: 22px;
   background: var(--glass);
@@ -446,7 +449,8 @@ html[data-theme="dark"] .capsule-count { color: var(--blue-1); background: rgba(
   gap: 4px;
   overflow-y: auto;
   overflow-x: visible;
-  max-height: 100%;
+  max-height: calc(100dvh - 322px);
+  scrollbar-width: thin;
   margin: 0;
   padding: 0;
 }
