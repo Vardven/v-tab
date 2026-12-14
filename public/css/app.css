@@ -1037,7 +1037,7 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
   .clock-time { white-space: nowrap; font-size: min(var(--clock-size), 11.5vw); }
   body.cat-left .cat-drawer-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    position: fixed; left: 14px; bottom: calc(64px + env(safe-area-inset-bottom));
+    position: fixed; left: 14px; bottom: calc(118px + env(safe-area-inset-bottom));
     z-index: 75; padding: 10px 18px; border-radius: 999px;
     color: #fff; font-weight: 700; font-size: 14px;
     background: var(--gradient); border: none;

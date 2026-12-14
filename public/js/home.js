@@ -1166,7 +1166,7 @@
   document.body.appendChild(drawerBtn);
   var drawerMask = document.createElement('div');
   drawerMask.className = 'cat-drawer-mask';
-  document.body.appendChild(drawerMask);
+  document.querySelector('.app').appendChild(drawerMask); /* 与抽屉同层级，避免模糊罩盖住抽屉 */
   drawerBtn.addEventListener('click', function () { document.body.classList.add('drawer-open'); });
   drawerMask.addEventListener('click', function () { document.body.classList.remove('drawer-open'); });
   categoryList.addEventListener('click', function (e) {
