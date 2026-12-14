@@ -224,7 +224,7 @@
     var el = els.clockTime;
     if (!el || !el.parentElement) return;
     el.style.fontSize = '';
-    var avail = el.parentElement.clientWidth;
+    var avail = Math.min(el.parentElement.clientWidth, document.documentElement.clientWidth - 28);
     var w = el.scrollWidth;
     if (w > avail && w > 0) {
       var cur = parseFloat(getComputedStyle(el).fontSize) || 64;

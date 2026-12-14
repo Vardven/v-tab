@@ -1030,10 +1030,13 @@ body.minimal .hitokoto-bar { display: none !important; }
 .clock-digit-track > span { display: block; height: 1.08em; line-height: 1.08; }
 .clock-block.has-shadow .clock-digit-track > span {
   text-shadow:
-    0 1px 0 rgba(165, 165, 250, .5),
-    0 2px 0 rgba(124, 124, 244, .42),
-    0 3px 0 rgba(90, 90, 232, .36),
-    0 5px 10px rgba(2, 6, 23, .45);
+    0 1px 0 rgba(199, 199, 252, .55),
+    0 2px 0 rgba(165, 165, 250, .45),
+    0 3px 0 rgba(124, 124, 244, .40),
+    0 4px 0 rgba(90, 90, 232, .38),
+    0 6px 0 rgba(55, 55, 180, .35),
+    0 8px 2px rgba(2, 6, 23, .45),
+    0 14px 28px rgba(2, 6, 23, .55);
 }
 @keyframes digit-roll {
   from { transform: translateY(0); }
