@@ -844,3 +844,6 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   .hitokoto { padding: 8px 14px; }
   .modal { padding: 22px 20px; }
 }
+
+.search-wrap { transition: margin-bottom .18s ease; }
+.search-wrap.engine-open { margin-bottom: 64px; }

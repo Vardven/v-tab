@@ -630,6 +630,7 @@
   function closeEnginePanel() {
     els.enginePanel.hidden = true;
     els.engineBtn.setAttribute('aria-expanded', 'false');
+    document.getElementById('searchWrap')?.classList.remove('engine-open');
   }
 
   els.engineBtn.addEventListener('click', function (event) {
@@ -637,6 +638,7 @@
     var open = els.enginePanel.hidden;
     els.enginePanel.hidden = !open;
     els.engineBtn.setAttribute('aria-expanded', String(open));
+    document.getElementById('searchWrap')?.classList.toggle('engine-open', open);
   });
 
   els.enginePanel.addEventListener('click', function (event) {
