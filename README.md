@@ -8,11 +8,11 @@
 
 ### 首页
 
-![首页](docs/home.webp)
+![首页](docs/home-desktop.webp)
 
 ### 后台
 
-![后台](docs/admin.webp)
+![后台](docs/admin-desktop.webp)
 
 ### 后台（手机端设置）
 
