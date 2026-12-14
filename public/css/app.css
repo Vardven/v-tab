@@ -840,7 +840,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   display: flex; flex-direction: column; align-items: center;
 }
 .screensaver-clock { margin-top: 10vh; }
-.screensaver-hitokoto { margin-top: auto; margin-bottom: auto; }
+.screensaver-hitokoto { margin-top: auto; margin-bottom: auto; text-align: center; align-self: center; }
 .screensaver-clock {
   font-size: clamp(64px, 15vw, 150px);
   line-height: 1.05;
@@ -874,8 +874,8 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   line-height: 1.65;
 }
 .screensaver-from {
-  position: absolute; left: 28px; bottom: calc(24px + env(safe-area-inset-bottom));
-  color: var(--hitokoto-color); margin: 0; text-align: left;
+  position: absolute; right: 28px; bottom: calc(24px + env(safe-area-inset-bottom));
+  color: var(--hitokoto-color); margin: 0; text-align: right;
   font-size: clamp(14px, 2.4vw, 18px); opacity: .85;
 }
 .screensaver-tip {
