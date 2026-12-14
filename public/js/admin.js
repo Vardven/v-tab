@@ -1182,7 +1182,7 @@
   function renderPreview() {
     var frame = $('#previewFrame');
     if (!frame) return;
-    var mobile = state.previewMode === 'mobile';
+    var mobile = state.editMode === 'mobile';
     frame.className = 'preview-frame preview-frame--' + (mobile ? 'mobile' : 'desktop');
     if (!previewIframe) {
       previewIframe = document.createElement('iframe');
