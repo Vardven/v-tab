@@ -903,8 +903,8 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 /* ---------- 极简模式：只有时钟 + 搜索 ---------- */
 .clock-block { cursor: pointer; }
 body.minimal .topbar,
+body.minimal .cat-slot { visibility: hidden; } /* 占位保留，时钟/搜索不移位 */
 body.minimal .setup-banner,
-body.minimal .cat-slot,
 body.minimal .main-row,
 body.minimal .hitokoto-bar { display: none !important; }
 /* 极简模式只隐藏其余元素，时钟与搜索框保持原位不动 */
