@@ -1225,6 +1225,11 @@
   if (savedEngine && Shared.ENGINES.some(function (e) { return e.id === savedEngine; })) {
     state.engineId = savedEngine;
   }
+  /* 先用上次缓存的设置渲染，避免刷新时先闪默认时钟再变真实样式 */
+  try {
+    var bootCache = JSON.parse(lsGet('baja_public_cache') || 'null');
+    if (bootCache && bootCache.settings) state.settings = mergeSettings(bootCache.settings);
+  } catch (e) { /* 无缓存用默认 */ }
   applySettings();
   renderEngine();
   tickClock();
