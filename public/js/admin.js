@@ -76,7 +76,7 @@
         { key: 'clock_shadow', label: '时钟阴影', type: 'switch' },
         { key: 'clock_bold', label: '时钟粗体', type: 'switch' },
         { key: 'clock_font', label: '时钟字体', type: 'font' },
-        { key: 'clock_jump', label: '数字跳跃', type: 'switch', help: '每秒变化的数字带跳跃动画。' },
+        { key: 'clock_jump', label: '数字跳跃', type: 'switch', help: '每秒变化的数字上下滚动翻转。' },
         { key: 'clock_size_minimal', label: '极简模式时钟字号', type: 'range', min: 0, max: 140, step: 1, unit: 'px', help: '0 表示跟随时钟字号。' },
         { key: 'clock_seconds', label: '显示秒', type: 'switch' },
         { key: 'clock_show_date', label: '显示日期', type: 'switch' },

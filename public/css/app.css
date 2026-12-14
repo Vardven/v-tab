@@ -1004,10 +1004,20 @@ body.minimal .hitokoto-bar { display: none !important; }
 /* 极简模式只隐藏其余元素，时钟与搜索框保持原位不动 */
 
 .clock-digit { display: inline-block; }
-.clock-digit.is-jumping { animation: digit-jump .45s cubic-bezier(.22, .9, .3, 1); }
-@keyframes digit-jump {
-  0% { transform: translateY(0); }
-  35% { transform: translateY(-0.14em) scale(1.06); }
-  100% { transform: translateY(0); }
+.clock-digit.is-rolling {
+  display: inline-block;
+  height: 1.08em;
+  overflow: hidden;
+  vertical-align: top;
+}
+.clock-digit-track {
+  display: flex;
+  flex-direction: column;
+  animation: digit-roll .5s cubic-bezier(.22, .9, .3, 1) both;
+}
+.clock-digit-track > span { display: block; height: 1.08em; line-height: 1.08; }
+@keyframes digit-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.08em); }
 }
 body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size)); }

@@ -224,7 +224,9 @@
       lastTimeText = time;
       if ((state.settings || {}).clock_jump !== false && prev && prev.length === time.length) {
         els.clockTime.innerHTML = time.split('').map(function (ch, i) {
-          return '<span class="clock-digit' + (prev[i] !== ch ? ' is-jumping' : '') + '">' + ch + '</span>';
+          if (prev[i] === ch) return '<span class="clock-digit">' + ch + '</span>';
+          return '<span class="clock-digit is-rolling"><span class="clock-digit-track">' +
+            '<span>' + prev[i] + '</span><span>' + ch + '</span></span></span>';
         }).join('');
       } else {
         els.clockTime.textContent = time;
