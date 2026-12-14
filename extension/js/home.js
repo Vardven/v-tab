@@ -541,7 +541,8 @@
       + ' data-title="' + esc(bookmark.title || '') + '" data-url="' + esc(bookmark.url || '') + '">'
       + '<span class="card-icon"><img class="card-icon-img" src="' + esc(iconUrl) + '" alt="" loading="lazy"></span>'
       + '<span class="card-main">'
-      + '<span class="card-title">' + esc(bookmark.title || bookmark.url || '未命名') + '</span>'
+      + '<span class="card-title">' + esc(bookmark.title || bookmark.url || '未命名')
+      + (bookmark.is_private ? '<span class="card-private-badge">🔒 私密</span>' : '') + '</span>'
       + (bookmark.description
         ? '<span class="card-desc">' + esc(bookmark.description) + '</span>' : '')
       + '</span>'

@@ -1021,3 +1021,11 @@ body.minimal .hitokoto-bar { display: none !important; }
   to { transform: translateY(-1.08em); }
 }
 body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size)); }
+
+.card-private-badge {
+  display: inline-flex; align-items: center; gap: 2px;
+  margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; vertical-align: 2px;
+  color: #fff; background: var(--gradient);
+  box-shadow: 0 3px 10px rgba(60, 60, 180, .3);
+}
