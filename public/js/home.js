@@ -748,6 +748,10 @@
       els.hitokotoBar.hidden = true;
       return;
     }
+    if (state.hitokotoText && !(s.hitokoto_custom && s.hitokoto_custom.trim())) {
+      els.hitokotoBar.hidden = false;
+      return;
+    }
     if (s.hitokoto_custom && s.hitokoto_custom.trim()) {
       showHitokoto(s.hitokoto_custom.trim(), '');
       return;
