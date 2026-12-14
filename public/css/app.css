@@ -172,6 +172,8 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 /* ---------- 头部（时钟 / 搜索 / 分类） ---------- */
 .hero {
+  position: relative;
+  z-index: 70; /* 引擎下拉等浮层压过下方分类与书签卡片 */
   flex: none;
   display: flex;
   flex-direction: column;
