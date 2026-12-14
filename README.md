@@ -17,7 +17,7 @@ wrangler.example.toml   Pages 配置模板（复制为 wrangler.toml 后填自�
 
 ## 一键部署
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Vardven/baja-tab)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Vardven/v-tab)
 
 点按钮按向导走：Cloudflare 会把本仓库克隆到你的 GitHub 并创建 Pages 项目。**部署完还差一步绑定**（一键部署不会自动建数据库）：
 
