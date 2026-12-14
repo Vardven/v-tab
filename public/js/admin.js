@@ -168,6 +168,8 @@
     draft: Object.assign({}, DEFAULT_SETTINGS),
     page: 'bookmarks',
     previewMode: 'desktop',
+    editMode: 'desktop',
+    draftMobile: {},
     previewEngine: ENGINES.length ? ENGINES[0].id : '',
     previewCategory: '',
     importData: null,
@@ -383,6 +385,7 @@
     if (data.settings && typeof data.settings === 'object') {
       state.settings = normalizeSettings(data.settings);
       state.draft = Object.assign({}, state.settings);
+      state.draftMobile = parseMobileOverrides(state.settings.mobile_overrides);
     }
   }
 
@@ -395,6 +398,7 @@
         if (s && typeof s === 'object' && !Array.isArray(s)) {
           state.settings = normalizeSettings(s);
           state.draft = Object.assign({}, state.settings);
+          state.draftMobile = parseMobileOverrides(state.settings.mobile_overrides);
         }
       }).catch(function () { /* 忽略 */ });
     }).then(function () {
@@ -832,7 +836,7 @@
           : '');
     }
     if (f.type === 'select') {
-      var disabled = key === 'category_flow' && state.draft.category_position === 'left';
+      var disabled = key === 'category_flow' && effectiveDraft().category_position === 'left';
       var opts = disabled ? [['vertical', '单列竖滚']] : f.options;
       return '<select data-setting="' + key + '"' + (disabled ? ' disabled title="左侧竖排固定单列竖滚"' : '') + '>' + opts.map(function (o) {
         return '<option value="' + esc(o[0]) + '"' +
@@ -872,12 +876,28 @@
   }
 
   var openGroups = {};
+  var GLOBAL_KEYS = { site_name:1, site_description:1, site_logo:1, github_url:1, api_token:1, allow_submit:1, show_submit:1 };
+  function parseMobileOverrides(v) {
+    if (!v) return {};
+    if (typeof v === 'object') return Object.assign({}, v);
+    try { return JSON.parse(v) || {}; } catch (e) { return {}; }
+  }
+  function effectiveDraft() {
+    return state.editMode === 'mobile'
+      ? Object.assign({}, state.draft, state.draftMobile)
+      : state.draft;
+  }
   function buildSettingsForm() {
-    $('#settingsForm').innerHTML = SETTINGS_GROUPS.map(function (group) {
+    $('#settingsForm').innerHTML =
+      '<div class="edit-mode-switch">' +
+      '<button type="button" data-edit-mode="desktop" class="' + (state.editMode === 'desktop' ? 'is-active' : '') + '">🖥 桌面端设置</button>' +
+      '<button type="button" data-edit-mode="mobile" class="' + (state.editMode === 'mobile' ? 'is-active' : '') + '">📱 手机端设置</button>' +
+      '<span class="edit-mode-hint">' + (state.editMode === 'mobile' ? '正在改手机端，预览为手机；桌面端不受影响。' : '正在改桌面端，预览为桌面；手机端不受影响。') + '</span></div>' +
+      SETTINGS_GROUPS.map(function (group) {
       var open = !!openGroups[group.title];
       return '<div class="settings-group' + (open ? ' is-open' : '') + '">' +
         '<button type="button" class="settings-group-head" data-group-toggle="' + esc(group.title) + '">' +
-        '<h3>' + esc(group.title) + '</h3><span class="settings-caret">▸</span></button>' +
+        '<h3>' + esc(group.title) + '</h3><span class="settings-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>' +
         '<div class="settings-group-body"' + (open ? '' : ' hidden') + '>' +
         (group.hint ? '<p class="group-hint">' + esc(group.hint) + '</p>' : '') +
         group.fields.map(function (f) {
@@ -888,13 +908,14 @@
             '<div class="setting-meta"><div class="setting-label">' + esc(f.label) + '</div>' +
             (f.help ? '<div class="setting-help">' + esc(f.help) + '</div>' : '') + '</div>' +
             '<div class="setting-control' + wide + sw + '">' +
-              fieldControlHtml(f, state.draft[f.key]) + '</div></div>';
+              fieldControlHtml(f, effectiveDraft()[f.key]) + '</div></div>';
         }).join('') + '</div></div>';
     }).join('');
   }
 
   function setDraft(key, value) {
-    state.draft[key] = value;
+    if (state.editMode === 'mobile' && !GLOBAL_KEYS[key]) state.draftMobile[key] = value;
+    else state.draft[key] = value;
     updateDirtyUI();
     renderPreview();
     if (key === 'card_animation') replayPreviewAnimation();
@@ -958,6 +979,14 @@
   });
 
   $('#settingsForm').addEventListener('click', function (e) {
+    var modeBtn = e.target.closest('[data-edit-mode]');
+    if (modeBtn) {
+      state.editMode = modeBtn.dataset.editMode;
+      state.previewMode = state.editMode;
+      buildSettingsForm();
+      renderPreview();
+      return;
+    }
     var groupHead = e.target.closest('[data-group-toggle]');
     if (groupHead) {
       var title = groupHead.dataset.groupToggle;
@@ -1016,7 +1045,7 @@
   $('#saveSettingsBtn').addEventListener('click', function () {
     var btn = this;
     btn.disabled = true;
-    api('/api/settings', { method: 'PUT', body: { settings: state.draft } }).then(function (res) {
+    api('/api/settings', { method: 'PUT', body: { settings: Object.assign({}, state.draft, { mobile_overrides: JSON.stringify(state.draftMobile) }) } }).then(function (res) {
       var s = res && res.settings && typeof res.settings === 'object' ? res.settings : null;
       state.settings = s
         ? normalizeSettings(s)
@@ -1129,7 +1158,7 @@
     state.bookmarks.forEach(function (b) { counts[b.category_id] = (counts[b.category_id] || 0) + 1; });
     previewIframe.contentWindow.postMessage({
       type: 'baja-preview',
-      settings: state.draft,
+      settings: effectiveDraft(),
       categories: state.categories.map(function (c) {
         return Object.assign({}, c, { count: counts[c.id] || 0 });
       }),

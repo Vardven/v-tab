@@ -547,6 +547,15 @@ textarea { resize: vertical; min-height: 64px; }
   cursor: pointer; color: inherit; font: inherit; text-align: left;
 }
 .settings-group-head h3 { margin: 0; }
-.settings-caret { font-size: 15px; color: var(--muted); transition: transform .2s ease; }
-.settings-group.is-open .settings-caret { transform: rotate(90deg); }
+.settings-caret { transform: rotate(-90deg); display:inline-flex; color: var(--blue-2, #6366f1); transition: transform .2s ease; }
+.settings-caret svg { width: 18px; height: 18px; }
+.settings-group.is-open .settings-caret { transform: rotate(0deg); }
 .settings-group-body { padding-top: 8px; }
+
+.edit-mode-switch { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.edit-mode-switch button {
+  padding:8px 18px; border-radius:999px; border:1px solid var(--border, #e2e8f0);
+  background:#fff; cursor:pointer; font:inherit; font-weight:700;
+}
+.edit-mode-switch button.is-active { background:var(--gradient, #6366f1); color:#fff; border-color:transparent; }
+.edit-mode-hint { font-size:12.5px; color:var(--muted); }
