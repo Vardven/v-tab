@@ -598,7 +598,8 @@
     openModal(isEdit ? '编辑书签' : '新增书签',
       '<label class="field"><span>标题 *</span><input id="bmTitle" type="text" value="' + esc(b ? b.title : '') + '" placeholder="站点名称"></label>' +
       '<label class="field"><span>URL *</span><input id="bmUrl" type="url" value="' + esc(b ? b.url : '') + '" placeholder="https://example.com"></label>' +
-      '<label class="field"><span>描述</span><input id="bmDesc" type="text" value="' + esc(b ? b.description : '') + '" placeholder="一句话介绍（可选）"></label>' +
+      '<label class="field"><span>描述</span><span class="field-row"><input id="bmDesc" type="text" value="' + esc(b ? b.description : '') + '" placeholder="一句话介绍（可选）">' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="bmAiDesc">✨ AI 生成</button></span></label>' +
       '<label class="field"><span>分类 *</span><select id="bmCategory">' +
         categoryOptionsHtml(b ? b.category_id : ($('#bookmarkCategoryFilter').value || '')) + '</select></label>' +
       '<label class="field"><span>图标</span><input id="bmIcon" type="text" value="' + esc(b ? b.icon : '') + '" placeholder="图标图片链接，留空自动抓取 favicon"></label>',
@@ -638,6 +639,24 @@
           }
         }
       ]);
+    var aiBtn = $('#bmAiDesc');
+    if (aiBtn) aiBtn.addEventListener('click', function () {
+      var title = $('#bmTitle').value.trim();
+      var url = $('#bmUrl').value.trim();
+      if (!title && !url) { toast('先填标题或 URL', 'error'); return; }
+      aiBtn.disabled = true;
+      aiBtn.textContent = '生成中…';
+      api('/api/ai-description', { method: 'POST', body: { title: title, url: url } })
+        .then(function (data) {
+          $('#bmDesc').value = data.description || '';
+          toast('描述已生成', 'ok');
+        })
+        .catch(function (err) { toast(err.message, 'error'); })
+        .finally(function () {
+          aiBtn.disabled = false;
+          aiBtn.textContent = '✨ AI 生成';
+        });
+    });
   }
 
   /* ---------- 分类管理（树形） ---------- */

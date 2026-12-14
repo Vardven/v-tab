@@ -39,4 +39,18 @@ $('save').addEventListener('click', async () => {
     setTimeout(() => window.close(), 700);
   } catch (e) { $('msg').textContent = '❌ ' + e.message; }
 });
+$('aiDesc').addEventListener('click', async () => {
+  $('msg').textContent = 'AI 生成中…';
+  try {
+    const res = await fetch(cfg.siteUrl + '/api/ai-description', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiToken },
+      body: JSON.stringify({ title: $('title').value.trim(), url: $('url').value.trim() })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || ('失败 ' + res.status));
+    $('desc').value = data.description || '';
+    $('msg').textContent = '';
+  } catch (e) { $('msg').textContent = '❌ ' + e.message; }
+});
 init();

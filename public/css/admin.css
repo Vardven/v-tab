@@ -470,3 +470,6 @@ textarea { resize: vertical; min-height: 64px; }
   .setting-control { width: 100%; max-width: none; }
   .row-actions .icon-btn { width: 34px; height: 34px; }
 }
+.field-row { display: flex; gap: 8px; align-items: center; }
+.field-row input { flex: 1; min-width: 0; }
+.field-row .btn { flex: none; }

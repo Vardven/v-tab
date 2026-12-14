@@ -1061,6 +1061,57 @@ async function handlePendingAction(request, env, id, action) {
 // --- favicon -----------------------------------------------------------------
 // 简单版：302 到 Google s2 favicon 服务（按域名取图，覆盖率比直抓 /favicon.ico 好）。
 
+
+/* AI 生成书签描述：抓页面标题/meta 作依据，Workers AI 生成一句话中文介绍。
+   需在 Pages 项目绑定 Workers AI（绑定名 AI）；未绑定返回明确提示。 */
+async function handleAiDescription(request, env) {
+  if (!env.AI) {
+    return fail(501, '未绑定 Workers AI：到 Cloudflare Pages 项目 Settings → Functions → Bindings 添加 Workers AI 绑定（变量名 AI）后重新部署');
+  }
+  const body = await readBody(request);
+  const title = cleanString(body.title, 200);
+  const url = normalizeUrl(body.url);
+  if (!title && !url) return fail(400, '请先填写标题或 URL');
+
+  let pageTitle = '';
+  let pageDesc = '';
+  if (url) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BajaTab/1.0)' },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(6000),
+      });
+      const html = (await res.text()).slice(0, 60000);
+      const t = html.match(/<title[^>]*>([^<]{1,200})<\/title>/i);
+      if (t) pageTitle = t[1].trim();
+      const m = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']{1,300})["']/i)
+        || html.match(/<meta[^>]+content=["']([^"']{1,300})["'][^>]+name=["']description["']/i);
+      if (m) pageDesc = m[1].trim();
+    } catch (e) { /* 抓不到页面就只凭标题和域名生成 */ }
+  }
+
+  const prompt = '为一个书签导航站写一句话中文描述，20-40字，只输出描述本身，不要引号、不要解释。\n'
+    + '站点名称：' + (title || pageTitle || '未知') + '\n'
+    + '网址：' + (url || '未知') + '\n'
+    + (pageTitle && pageTitle !== title ? '页面标题：' + pageTitle + '\n' : '')
+    + (pageDesc ? '页面自述：' + pageDesc + '\n' : '');
+  try {
+    const result = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+      messages: [
+        { role: 'system', content: '你为书签导航站撰写简洁准确的中文站点描述。' },
+        { role: 'user', content: prompt },
+      ],
+      max_tokens: 120,
+    });
+    const text = cleanString(result && result.response, 200).replace(/^["“]|["”]$/g, '');
+    if (!text) return fail(502, 'AI 未返回内容，请重试');
+    return json({ ok: true, description: text });
+  } catch (e) {
+    return fail(502, 'AI 调用失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+
 function handleIcon(request) {
   const target = new URL(request.url).searchParams.get('url') || '';
   const normalized = normalizeUrl(target);
@@ -1169,6 +1220,7 @@ export async function onRequest(context) {
       return fail(405, '方法不允许');
     }
 
+    if (head === 'ai-description' && method === 'POST') return handleAiDescription(request, env);
     if (head === 'export' && method === 'GET') return handleExport(request, env);
     if (head === 'import' && method === 'POST') return handleImport(request, env);
 

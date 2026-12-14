@@ -26,3 +26,8 @@ database_id = "PASTE_YOUR_D1_DATABASE_ID_HERE"
 [[kv_namespaces]]
 binding = "KV"
 id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+
+# Workers AI（可选）：后台「AI 生成描述」需要。生产环境在 Pages 控制台
+# Settings → Functions → Bindings 添加 Workers AI 绑定，变量名 AI。
+[ai]
+binding = "AI"
