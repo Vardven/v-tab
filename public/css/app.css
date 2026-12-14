@@ -272,16 +272,17 @@ html[data-theme="dark"] .engine-btn { color: var(--blue-1); }
 .search-go:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(37, 99, 235, .45); }
 .search-go svg { width: 18px; height: 18px; }
 
-/* 引擎面板：玻璃托盘，按钮本身无底色、只显图标 */
+/* 引擎面板：竖排下拉菜单，图标 + 名称 */
 .engine-panel {
   position: absolute;
-  left: 10px;
+  left: 6px;
   top: calc(100% + 10px);
   z-index: 40;
   display: flex;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: 999px;
+  flex-direction: column;
+  min-width: 172px;
+  padding: 6px;
+  border-radius: 18px;
   background: var(--glass-strong);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(18px) saturate(1.6);
@@ -294,17 +295,20 @@ html[data-theme="dark"] .engine-btn { color: var(--blue-1); }
   to { opacity: 1; transform: none; }
 }
 .engine-option {
-  display: inline-flex;
-  padding: 8px;
-  border-radius: 999px;
-  background: transparent; /* 无底色 */
-  color: var(--text-muted);
-  transition: color .15s ease, transform .15s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  transition: background .15s ease, color .15s ease;
 }
-.engine-option svg { width: 24px; height: 24px; }
-.engine-option:hover { color: var(--blue-2); transform: translateY(-2px) scale(1.08); }
-html[data-theme="dark"] .engine-option:hover { color: var(--blue-1); }
-.engine-option.is-active { color: var(--blue-2); }
+.engine-option svg { width: 22px; height: 22px; flex: none; }
+.engine-option:hover { background: var(--hover-bg); }
+.engine-option.is-active { background: var(--hover-bg); color: var(--blue-2); font-weight: 700; }
 html[data-theme="dark"] .engine-option.is-active { color: var(--blue-1); }
 
 /* ---------- 分类胶囊 ---------- */
@@ -847,7 +851,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 }
 
 .search-wrap { transition: margin-bottom .18s ease; }
-.search-wrap.engine-open { margin-bottom: 64px; }
+/* 下拉菜单浮层覆盖下方内容，不再撑开布局 */
 
 /* ---------- 壁纸库面板 ---------- */
 .wallpaper-modal { width: min(560px, calc(100vw - 32px)); max-height: 88dvh; overflow-y: auto; }

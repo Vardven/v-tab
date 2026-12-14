@@ -616,7 +616,7 @@
       return '<button type="button" class="engine-option'
         + (e.id === state.engineId ? ' is-active' : '')
         + '" data-engine="' + esc(e.id) + '" title="' + esc(e.name) + '"'
-        + ' aria-label="' + esc(e.name) + '" role="menuitem">' + e.icon + '</button>';
+        + ' aria-label="' + esc(e.name) + '" role="menuitem">' + e.icon + '<span>' + esc(e.name) + '</span></button>';
     }).join('');
   }
 
