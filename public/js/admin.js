@@ -1048,15 +1048,34 @@
   function pad2(n) { return ('0' + n).slice(-2); }
   function clockText() {
     var d = new Date();
-    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    var base = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return (state.draft || {}).clock_seconds === false ? base : base + ':' + pad2(d.getSeconds());
   }
   function dateText() {
     var d = new Date();
-    var week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
-    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + week;
+    var st = state.draft || {};
+    var parts = [];
+    if (st.clock_show_date !== false) {
+      parts.push(d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日');
+    }
+    if (st.clock_weekday !== false) {
+      parts.push(['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()]);
+    }
+    var lunar = '';
+    if (st.clock_lunar !== false) {
+      try {
+        var lp = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(d);
+        var lm = {};
+        lp.forEach(function (x) { lm[x.type] = x.value; });
+        if (lm.month) lunar = '农历' + lm.month + lm.day + '日';
+      } catch (e) { lunar = ''; }
+    }
+    if (lunar) parts.push(lunar);
+    return parts.join(' · ');
   }
   setInterval(function () {
     $$('.pv-clock, .pv-screensaver-time').forEach(function (el) { el.textContent = clockText(); });
+    $$('.pv-date, .pv-screensaver-date').forEach(function (el) { el.textContent = dateText(); });
   }, 1000);
 
   function engineIconHtml(engine) {

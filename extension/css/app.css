@@ -1015,7 +1015,7 @@ body.minimal .hitokoto-bar { display: none !important; }
   flex-direction: column;
   animation: digit-roll .5s cubic-bezier(.22, .9, .3, 1) both;
 }
-.clock-digit-track > span { display: block; height: 1.08em; line-height: 1.08; }
+.clock-digit-track > span { display: block; height: 1.08em; line-height: 1.08; text-shadow: none; }
 @keyframes digit-roll {
   from { transform: translateY(0); }
   to { transform: translateY(-1.08em); }
