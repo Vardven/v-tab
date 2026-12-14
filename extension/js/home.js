@@ -381,6 +381,8 @@
 
   /* 下拉为 fixed 定位，按胶囊位置摆放并钳制在视口内 */
   function placeSubMenu(menu, anchorBtn) {
+    /* 面板 backdrop-filter 会让 fixed 相对面板定位，先把菜单移到 body */
+    if (menu.parentNode !== document.body) document.body.appendChild(menu);
     var rect = anchorBtn.getBoundingClientRect();
     menu.hidden = false;
     var menuWidth = menu.offsetWidth;
