@@ -164,11 +164,8 @@
     settings: Object.assign({}, DEFAULT_SETTINGS),
     draft: Object.assign({}, DEFAULT_SETTINGS),
     page: 'bookmarks',
-    previewMode: 'desktop',
     editMode: 'desktop',
     draftMobile: {},
-    previewEngine: ENGINES.length ? ENGINES[0].id : '',
-    previewCategory: '',
     importData: null,
     importFileName: ''
   };
@@ -981,7 +978,6 @@
     var modeBtn = e.target.closest('[data-edit-mode]');
     if (modeBtn) {
       state.editMode = modeBtn.dataset.editMode;
-      state.previewMode = state.editMode;
       /* 分组显示方式双端独立：手机端首次进入时固化当前值，之后桌面改动不影响手机 */
       if (state.editMode === 'mobile') {
         ['category_position', 'category_flow', 'show_category_count'].forEach(function (k) {
@@ -1081,82 +1077,7 @@
     });
   });
 
-  /* ---------- 实时预览（迷你首页） ---------- */
-  var SAMPLE_CARDS = [
-    { title: '示例站点', url: 'https://example.com', description: '这是示例卡片，添加书签后将显示真实书签。', icon: '' },
-    { title: 'GitHub', url: 'https://github.com', description: '代码托管与协作平台', icon: '' },
-    { title: 'Bilibili', url: 'https://www.bilibili.com', description: '哔哩哔哩视频站', icon: '' },
-    { title: '知乎', url: 'https://www.zhihu.com', description: '问答社区', icon: '' },
-    { title: '微博', url: 'https://weibo.com', description: '社交媒体', icon: '' },
-    { title: '豆瓣', url: 'https://www.douban.com', description: '书影音记录', icon: '' },
-    { title: '少数派', url: 'https://sspai.com', description: '数字生活指南', icon: '' },
-    { title: '掘金', url: 'https://juejin.cn', description: '开发者社区', icon: '' },
-    { title: 'V2EX', url: 'https://www.v2ex.com', description: '创意工作者社区', icon: '' },
-    { title: 'Product Hunt', url: 'https://www.producthunt.com', description: '新产品发现', icon: '' }
-  ];
-  var ANIM_NAMES = ['slideUp', 'fadeIn', 'radial', 'slideLeft', 'slideRight', 'converge', 'flip'];
-
-  function resolvedTheme(s) {
-    if (s.dark_mode === 'dark') return 'dark';
-    if (s.dark_mode === 'light') return 'light';
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark' : 'light';
-  }
-
-  function pad2(n) { return ('0' + n).slice(-2); }
-  function clockText() {
-    var d = new Date();
-    var base = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    return (state.draft || {}).clock_seconds === false ? base : base + ':' + pad2(d.getSeconds());
-  }
-  function dateText() {
-    var d = new Date();
-    var st = state.draft || {};
-    var parts = [];
-    if (st.clock_show_date !== false) {
-      parts.push(d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日');
-    }
-    if (st.clock_weekday !== false) {
-      parts.push(['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()]);
-    }
-    var lunar = '';
-    if (st.clock_lunar !== false) {
-      try {
-        var lp = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(d);
-        var lm = {};
-        lp.forEach(function (x) { lm[x.type] = x.value; });
-        if (lm.month) lunar = '农历' + lm.month + lm.day + '日';
-      } catch (e) { lunar = ''; }
-    }
-    if (lunar) parts.push(lunar);
-    return parts.join(' · ');
-  }
-  setInterval(function () {
-    $$('.pv-clock, .pv-screensaver-time').forEach(function (el) { el.textContent = clockText(); });
-    $$('.pv-date, .pv-screensaver-date').forEach(function (el) { el.textContent = dateText(); });
-  }, 1000);
-
-  function engineIconHtml(engine) {
-    /* shared.js 的引擎图标是内联 SVG 字符串（可信的本站代码），直接嵌入 */
-    if (engine.icon && /^\s*<svg[\s>]/i.test(String(engine.icon))) return String(engine.icon);
-    if (engine.icon && isUrlLike(engine.icon)) {
-      return '<img src="' + esc(engine.icon) + '" alt="" onerror="this.remove()">';
-    }
-    if (engine.icon) return esc(String(engine.icon).slice(0, 2));
-    return esc(String(engine.name || '?').charAt(0).toUpperCase());
-  }
-
-  function previewCards() {
-    var source = state.bookmarks.length ? sortBySort(state.bookmarks) : SAMPLE_CARDS;
-    if (state.previewCategory && state.bookmarks.length) {
-      var filtered = source.filter(function (b) {
-        return String(b.category_id) === String(state.previewCategory);
-      });
-      if (filtered.length) source = filtered;
-    }
-    return source.slice(0, 15);
-  }
-
+  /* ---------- 实时预览（真实首页 iframe） ---------- */
   var previewIframe = null;
   var previewReady = false;
   function sendPreview() {
@@ -1201,51 +1122,8 @@
     }
   }
 
-  $$('[data-preview-mode]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.previewMode = btn.dataset.previewMode;
-      state.editMode = state.previewMode;
-      buildSettingsForm();
-      $$('[data-preview-mode]').forEach(function (b) {
-        b.classList.toggle('is-active', b === btn);
-      });
-      renderPreview();
-      replayPreviewAnimation();
-    });
-  });
   $('#replayAnimBtn').addEventListener('click', replayPreviewAnimation);
 
-  $('#previewFrame').addEventListener('click', function (e) {
-    if (e.target.closest('[data-pv-engine-toggle]')) {
-      var panel = $('[data-pv-engine-panel]', this);
-      if (panel) panel.hidden = !panel.hidden;
-      return;
-    }
-    var engineBtn = e.target.closest('[data-pv-engine]');
-    if (engineBtn) {
-      state.previewEngine = engineBtn.dataset.pvEngine;
-      renderPreview();
-      return;
-    }
-    var capsule = e.target.closest('[data-pv-category]');
-    if (capsule) {
-      state.previewCategory = capsule.dataset.pvCategory;
-      renderPreview();
-      replayPreviewAnimation();
-      return;
-    }
-    if (e.target.closest('[data-pv-screensaver]')) {
-      state.previewScreensaver = false;
-      var saver = $('[data-pv-screensaver]', this);
-      if (saver) saver.hidden = true;
-      return;
-    }
-    if (e.target.closest('[data-pv-hitokoto]')) {
-      state.previewScreensaver = true;
-      var saver2 = $('[data-pv-screensaver]', this);
-      if (saver2) saver2.hidden = false;
-    }
-  });
 
   $('#screensaverPreviewBtn').addEventListener('click', function () {
     if (previewIframe && previewIframe.contentWindow) {
