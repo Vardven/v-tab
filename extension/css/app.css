@@ -863,7 +863,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
     0 14px 28px rgba(2, 6, 23, .55),
     0 24px 60px rgba(124, 124, 244, .45);
 }
-.screensaver-date { margin-top: 8px; font-size: clamp(15px, 2.6vw, 21px); letter-spacing: .14em; opacity: .82; }
+.screensaver-date { position: absolute; top: 22px; left: 26px; margin: 0; font-size: clamp(15px, 2vw, 20px); letter-spacing: .08em; opacity: .92; text-align: left; }
 .screensaver-hitokoto {
   font-family: var(--hitokoto-font, inherit);
   color: var(--hitokoto-color);

@@ -256,8 +256,8 @@
     lastDateText = date;
     els.clockDate.textContent = date;
     els.clockDate.hidden = !date;
-    els.screensaverDate.textContent = date;
-    els.screensaverDate.hidden = !date;
+    els.screensaverDate.textContent = pad2(now.getDate()) + ' / ' + now.getFullYear() + '.' + pad2(now.getMonth() + 1);
+    els.screensaverDate.hidden = false;
   }
 
   /* ---------------- 设置应用 ---------------- */
