@@ -324,6 +324,7 @@
     categoryNav.classList.toggle('flow-multi', s.category_flow === 'multi');
     categoryNav.classList.toggle('flow-single', s.category_flow !== 'multi');
     categoryNav.dataset.position = position;
+    document.body.classList.toggle('cat-left', position === 'left');
 
     applyTheme();
     if (typeof applyWallpaperPrefs === 'function' && wpPrefs) applyWallpaperPrefs();
@@ -1156,6 +1157,23 @@
     if (e.key === 'Escape' && isMinimal()) setMinimal(false);
   });
   if (lsGet(LS_MINIMAL) === '1') document.body.classList.add('minimal');
+
+  /* 手机端左侧分类收纳抽屉 */
+  var drawerBtn = document.createElement('button');
+  drawerBtn.type = 'button';
+  drawerBtn.className = 'cat-drawer-btn';
+  drawerBtn.textContent = '☰ 分类';
+  document.body.appendChild(drawerBtn);
+  var drawerMask = document.createElement('div');
+  drawerMask.className = 'cat-drawer-mask';
+  document.body.appendChild(drawerMask);
+  drawerBtn.addEventListener('click', function () { document.body.classList.add('drawer-open'); });
+  drawerMask.addEventListener('click', function () { document.body.classList.remove('drawer-open'); });
+  categoryList.addEventListener('click', function (e) {
+    if (e.target.closest('.capsule') && !e.target.closest('.sub-menu')) {
+      setTimeout(function () { document.body.classList.remove('drawer-open'); }, 60);
+    }
+  });
 
   /* ---------------- 数据加载 ---------------- */
 
