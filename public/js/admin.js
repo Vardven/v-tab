@@ -842,10 +842,10 @@
       }).join('') + '</select>';
     }
     if (f.type === 'font') {
-      return '<div class="font-grid">' + Shared.FONTS.map(function (font) {
+      return '<div class="font-grid">' + Shared.FONTS.filter(function (font) { return key !== 'global_font' || font[0] !== ''; }).map(function (font) {
         Shared.loadFont(font[0]);
         return '<button type="button" class="font-option' +
-          (String(value || '') === font[0] ? ' is-active' : '') +
+          (String(value || (key === 'global_font' ? 'zenmaru' : '')) === font[0] ? ' is-active' : '') +
           '" data-font-pick="' + esc(font[0]) + '" data-font-key="' + esc(key) + '" style="font-family:' +
           esc(font[2] || 'inherit') + '">' + esc(font[1]) + '</button>';
       }).join('') + '</div>';
