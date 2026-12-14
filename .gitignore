@@ -1,3 +1,6 @@
 node_modules/
 .wrangler/
 .dev.vars
+
+# 本地真实绑定配置不进 Git（生产绑定在 Cloudflare 控制台配）
+wrangler.toml
