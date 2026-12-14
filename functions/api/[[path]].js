@@ -510,6 +510,7 @@ async function handlePublic(request, env) {
       description: b.description,
       icon: b.icon,
       sort: b.sort,
+      is_private: b.is_private ? 1 : 0,
     })),
     authed: auth.authed,
     needsSetup: auth.needsSetup,
