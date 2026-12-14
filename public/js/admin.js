@@ -58,12 +58,14 @@
   /* ---------- 设置表单元数据（覆盖契约全部设置键） ---------- */
   var SETTINGS_GROUPS = [
     {
-      title: '站点信息', hint: '站名、描述与品牌入口。描述会作为浏览器标题后缀，并在访客首次打开时以站点公告弹窗展示。',
+      title: '全局设置', global: true, hint: '两端共用，只在桌面端设置里改：站名、描述、品牌入口、投稿与扩展 Token。描述会作为浏览器标题后缀，并在访客首次打开时以站点公告弹窗展示。',
       fields: [
         { key: 'site_name', label: '站点名称', type: 'text', placeholder: 'Baja Tab' },
         { key: 'site_description', label: '站点描述 / 公告内容', type: 'textarea', placeholder: '留空则不弹公告；填写后访客首次打开会看到站点公告' },
         { key: 'logo_url', label: 'Logo 图片链接', type: 'text', placeholder: '留空显示文字站名，填写链接显示图片', help: '左上角 Logo：填链接显示图片，留空显示文字站名。' },
-        { key: 'github_url', label: 'GitHub 链接', type: 'text', placeholder: 'https://github.com/…' }
+        { key: 'github_url', label: 'GitHub 链接', type: 'text', placeholder: 'https://github.com/…' },
+        { key: 'allow_submit', label: '允许访客投稿', type: 'switch', help: '开启后访客可提交书签，投稿进入「待审投稿」审核。' },
+        { key: 'api_token', label: 'API Token', type: 'token', help: '供浏览器扩展同步使用：请求头 Authorization: Bearer <Token>。留空则禁用 Token 鉴权。保存后生效，请勿泄露。' }
       ]
     },
     {
@@ -147,13 +149,6 @@
           key: 'dark_mode', label: '夜间模式', type: 'select',
           options: [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']]
         }
-      ]
-    },
-    {
-      title: '投稿与扩展', hint: '访客投稿开关与浏览器扩展使用的 API Token。',
-      fields: [
-        { key: 'allow_submit', label: '允许访客投稿', type: 'switch', help: '开启后访客可提交书签，投稿进入「待审投稿」审核。' },
-        { key: 'api_token', label: 'API Token', type: 'token', help: '供浏览器扩展同步使用：请求头 Authorization: Bearer <Token>。留空则禁用 Token 鉴权。保存后生效，请勿泄露。' }
       ]
     }
   ];
@@ -895,7 +890,7 @@
       '<button type="button" data-edit-mode="desktop" class="' + (state.editMode === 'desktop' ? 'is-active' : '') + '">🖥 桌面端设置</button>' +
       '<button type="button" data-edit-mode="mobile" class="' + (state.editMode === 'mobile' ? 'is-active' : '') + '">📱 手机端设置</button>' +
       '<span class="edit-mode-hint">' + (state.editMode === 'mobile' ? '正在改手机端，预览为手机；桌面端不受影响。' : '正在改桌面端，预览为桌面；手机端不受影响。') + '</span></div>' +
-      SETTINGS_GROUPS.map(function (group) {
+      SETTINGS_GROUPS.filter(function (g) { return !(state.editMode === 'mobile' && g.global); }).map(function (group) {
       var open = !!openGroups[group.title];
       return '<div class="settings-group' + (open ? ' is-open' : '') + '">' +
         '<button type="button" class="settings-group-head" data-group-toggle="' + esc(group.title) + '">' +
