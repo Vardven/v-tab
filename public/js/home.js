@@ -1060,7 +1060,7 @@
     $('wpBlur').value = wpPrefs.blur === null || wpPrefs.blur === undefined ? 0 : wpPrefs.blur;
     $('wpBlurVal').textContent = $('wpBlur').value;
     $('wpFollow').checked = !!wpPrefs.follow;
-    $('wpMinimalClean').checked = !!wpPrefs.minimalClean;
+    $('wpMinimalClean').checked = wpPrefs.minimalClean !== false;
     $('wpHue').value = wpPrefs.hue === null || wpPrefs.hue === undefined ? 217 : wpPrefs.hue;
     renderWpGrid();
   }
@@ -1118,10 +1118,6 @@
     wpPrefs = { url: '', shade: null, blur: null, follow: true, hue: null, minimalClean: true };
     saveWpPrefs(); clearAccent(); applySettings(); syncWpPanel();
     toast('已恢复站长默认壁纸');
-  });
-  $('wpMinimal').addEventListener('click', function () {
-    $('wallpaperMask').hidden = true;
-    setMinimal(true);
   });
 
   /* 点时钟进出极简模式 */
