@@ -1,0 +1,28 @@
+# baja-tab —— Cloudflare Pages 配置
+#
+# 部署步骤（概要，详见 README.md）：
+#   1. 建 D1 数据库：  npx wrangler d1 create baja-tab
+#      建 KV 命名空间：npx wrangler kv namespace create KV
+#      （也可以在 Cloudflare 控制台 Workers & Pages 里手动创建）
+#   2. 把命令输出的 database_id / KV id 分别填到下面两处占位符。
+#   3. 把仓库推到 GitHub，在 Cloudflare 控制台新建 Pages 项目并连接该仓库：
+#      构建命令留空，构建输出目录填 public。Pages 会读取本文件的绑定配置；
+#      部署后到 项目 → Settings → Functions → Bindings 核对 DB / KV 已绑定
+#      （Production 与 Preview 是两套绑定，预览环境要单独绑，建议预览用独立的 D1/KV）。
+#      也可以不用 Git 集成，直接命令行部署：npx wrangler pages deploy public
+#   4. 首次打开站点，按页面提示设置管理员密码（之后 /api/setup 不再可用）。
+
+name = "baja-tab"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "public"
+
+# D1 数据库，绑定名必须是 DB（后端代码按 env.DB 读取）
+[[d1_databases]]
+binding = "DB"
+database_name = "baja-tab"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# KV 命名空间，绑定名必须是 KV（后端代码按 env.KV 读取，存管理员密码哈希与 session）
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

@@ -1,0 +1,18 @@
+{
+  "name": "baja-tab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Baja Tab —— 自托管书签导航站（Cloudflare Pages + Functions + D1 + KV，原生 JS 无构建）",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public",
+    "check": "node --check 'functions/api/[[path]].js'"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

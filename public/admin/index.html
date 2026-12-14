@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Baja Tab · 后台管理</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+
+<!-- 启动加载 -->
+<div id="bootView" class="auth-wrap">
+  <div class="auth-card auth-card--plain">
+    <div class="brand-mark" aria-hidden="true">B</div>
+    <p class="muted">正在加载后台…</p>
+  </div>
+</div>
+
+<!-- 首次设置 / 登录 -->
+<div id="authView" class="auth-wrap" hidden>
+  <form id="authForm" class="auth-card" autocomplete="on">
+    <div class="brand-mark" aria-hidden="true">B</div>
+    <h1 id="authTitle">管理员登录</h1>
+    <p id="authHint" class="muted">输入管理员密码进入后台。</p>
+
+    <label class="field">
+      <span>管理员密码</span>
+      <input id="authPassword" type="password" autocomplete="current-password" required placeholder="请输入密码">
+    </label>
+
+    <label class="field" id="authConfirmField" hidden>
+      <span>再次输入密码</span>
+      <input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="再次输入以确认">
+    </label>
+
+    <p id="authError" class="form-error" role="alert" hidden></p>
+    <button id="authSubmit" type="submit" class="btn btn-primary btn-block">登录</button>
+    <p class="auth-foot"><a href="../">← 返回首页</a></p>
+  </form>
+</div>
+
+<!-- 登录后主界面 -->
+<div id="appView" class="app" hidden>
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark brand-mark--sm" aria-hidden="true">B</div>
+      <div class="sidebar-brand-text">
+        <strong id="sidebarSiteName">Baja Tab</strong>
+        <span>后台管理</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="后台导航">
+      <button type="button" class="side-nav-item is-active" data-page="bookmarks">
+        <span class="side-nav-icon" aria-hidden="true">🔖</span>书签管理
+        <span class="nav-count" id="navCountBookmarks"></span>
+      </button>
+      <button type="button" class="side-nav-item" data-page="categories">
+        <span class="side-nav-icon" aria-hidden="true">🗂️</span>分类管理
+        <span class="nav-count" id="navCountCategories"></span>
+      </button>
+      <button type="button" class="side-nav-item" data-page="settings">
+        <span class="side-nav-icon" aria-hidden="true">⚙️</span>站点设置
+        <span class="nav-dot" id="navSettingsDirty" hidden title="有未保存的设置"></span>
+      </button>
+      <button type="button" class="side-nav-item" data-page="transfer">
+        <span class="side-nav-icon" aria-hidden="true">⇅</span>导入导出
+      </button>
+      <button type="button" class="side-nav-item" data-page="pending">
+        <span class="side-nav-icon" aria-hidden="true">📥</span>待审投稿
+        <span class="nav-badge" id="navCountPending" hidden></span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a class="btn btn-ghost btn-block" href="../" target="_blank" rel="noopener">查看首页 ↗</a>
+      <button type="button" id="logoutBtn" class="btn btn-ghost btn-block">退出登录</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 书签管理 -->
+    <section class="page is-active" id="page-bookmarks" aria-labelledby="bookmarksTitle">
+      <header class="page-head">
+        <div>
+          <h2 id="bookmarksTitle">书签管理</h2>
+          <p class="muted">搜索、增删改书签；上移 / 下移在同一分类内调整顺序。</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="addBookmarkBtn">＋ 新增书签</button>
+      </header>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input id="bookmarkSearch" type="search" placeholder="搜索标题 / 网址 / 描述…">
+        </label>
+        <select id="bookmarkCategoryFilter" aria-label="按分类筛选">
+          <option value="">全部分类</option>
+        </select>
+        <span class="muted toolbar-count" id="bookmarkCountText"></span>
+      </div>
+
+      <div class="panel">
+        <div id="bookmarkList" class="row-list"></div>
+        <p id="bookmarkEmpty" class="empty" hidden>没有符合条件的书签。</p>
+      </div>
+    </section>
+
+    <!-- 分类管理 -->
+    <section class="page" id="page-categories" aria-labelledby="categoriesTitle">
+      <header class="page-head">
+        <div>
+          <h2 id="categoriesTitle">分类管理</h2>
+          <p class="muted">树形结构，支持子分类；私密分类仅登录后可见。上移 / 下移在同级内调整顺序。</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="addCategoryBtn">＋ 新增分类</button>
+      </header>
+
+      <div class="panel">
+        <div id="categoryList" class="row-list"></div>
+        <p id="categoryEmpty" class="empty" hidden>还没有分类，先新增一个吧。</p>
+      </div>
+    </section>
+
+    <!-- 站点设置 -->
+    <section class="page" id="page-settings" aria-labelledby="settingsTitle">
+      <header class="page-head">
+        <div>
+          <h2 id="settingsTitle">站点设置</h2>
+          <p class="muted">修改即时反映到右侧预览，确认后再保存。</p>
+        </div>
+        <div class="page-head-actions">
+          <span class="muted" id="settingsDirtyText" hidden>● 有未保存的修改</span>
+          <button type="button" class="btn btn-ghost" id="resetSettingsBtn">恢复默认值</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn" disabled>保存设置</button>
+        </div>
+      </header>
+
+      <div class="settings-layout">
+        <div id="settingsForm" class="settings-form"></div>
+
+        <div class="preview-column">
+          <div class="preview-toolbar">
+            <div class="segmented" role="group" aria-label="预览设备">
+              <button type="button" class="segmented-btn is-active" data-preview-mode="desktop">🖥 桌面</button>
+              <button type="button" class="segmented-btn" data-preview-mode="mobile">📱 手机</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="replayAnimBtn">▶ 重播卡片动画</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="announcePreviewBtn">📣 公告预览</button>
+          </div>
+          <p class="muted preview-note">迷你首页预览：改设置即时反映；点选卡片动画即播（不受「跟随系统减弱动效」影响）。点预览底部一言可看屏保效果。</p>
+          <div id="previewFrame" class="preview-frame preview-frame--desktop"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 导入导出 -->
+    <section class="page" id="page-transfer" aria-labelledby="transferTitle">
+      <header class="page-head">
+        <div>
+          <h2 id="transferTitle">导入导出</h2>
+          <p class="muted">备份与迁移分类、书签和站点设置。</p>
+        </div>
+      </header>
+
+      <div class="transfer-grid">
+        <div class="panel transfer-card">
+          <h3>导出备份</h3>
+          <p class="muted">下载一份 JSON，包含分类、书签与站点设置。</p>
+          <label class="check-row">
+            <input type="checkbox" id="exportPrivate" checked>
+            <span>包含私密分类与书签<small>备份建议勾选；分享给他人前请取消勾选。</small></span>
+          </label>
+          <button type="button" class="btn btn-primary" id="exportBtn">⬇ 导出 JSON</button>
+        </div>
+
+        <div class="panel transfer-card">
+          <h3>导入数据</h3>
+          <p class="muted">选择 JSON 文件后导入。兼容本站导出格式，也兼容 iori-nav 导出格式（<code>sites</code> / <code>category</code> 数组，<code>catelog_id</code>、<code>name</code>、<code>url</code>、<code>description</code>、<code>logo</code>、<code>is_private</code> 等字段会自动映射）。</p>
+
+          <label class="file-picker" id="importFilePicker">
+            <input type="file" id="importFile" accept=".json,application/json">
+            <span id="importFileText">📂 选择 JSON 文件…</span>
+          </label>
+          <p class="muted" id="importSummary" hidden></p>
+
+          <fieldset class="mode-fieldset">
+            <legend>导入方式</legend>
+            <label class="check-row">
+              <input type="radio" name="importMode" value="merge" checked>
+              <span>合并导入<small>保留现有数据，把文件中的分类与书签追加进来。</small></span>
+            </label>
+            <label class="check-row">
+              <input type="radio" name="importMode" value="replace">
+              <span>覆盖导入<small>清空现有分类与书签后导入，操作不可撤销，建议先导出备份。</small></span>
+            </label>
+          </fieldset>
+
+          <button type="button" class="btn btn-primary" id="importBtn" disabled>开始导入</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 待审投稿 -->
+    <section class="page" id="page-pending" aria-labelledby="pendingTitle">
+      <header class="page-head">
+        <div>
+          <h2 id="pendingTitle">待审投稿</h2>
+          <p class="muted" id="pendingHint">访客投稿通过后会成为正式书签。</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="refreshPendingBtn">↻ 刷新</button>
+      </header>
+
+      <div class="panel">
+        <div id="pendingList" class="row-list"></div>
+        <p id="pendingEmpty" class="empty" hidden>暂无待审投稿。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 通用弹窗 -->
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body" id="modalBody"></div>
+    <footer class="modal-foot" id="modalFoot"></footer>
+  </div>
+</div>
+
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+<script src="../js/shared.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baja Tab</title>
+<meta name="description" content="Baja Tab 书签导航">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='56' font-weight='700' fill='white' text-anchor='middle' font-family='sans-serif'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/app.css">
+<script>
+/* 首帧前先定主题，避免夜间模式闪白；正式设置加载后 home.js 会再校准。 */
+(function () {
+  try {
+    var saved = localStorage.getItem('baja_theme_override');
+    var dark = saved ? saved === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  } catch (e) { /* localStorage 不可用时保持浅色 */ }
+})();
+</script>
+</head>
+<body>
+
+<!-- 壁纸层：电脑 / 手机分设，虚化由 CSS 变量控制 -->
+<div class="wallpaper" aria-hidden="true">
+  <picture id="wallpaperPicture" hidden>
+    <source id="wallpaperMobileSource" media="(max-width: 640px)">
+    <img id="wallpaperImg" alt="">
+  </picture>
+  <div class="wallpaper-shade"></div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- 顶栏：左 Logo，右 GitHub / 夜间 / 后台 -->
+  <header class="topbar">
+    <a class="brand" id="brand" href="/" aria-label="首页">
+      <img class="brand-logo" id="brandLogo" alt="" hidden>
+      <span class="brand-name" id="brandName">Baja Tab</span>
+    </a>
+    <nav class="topbar-actions">
+      <button type="button" class="icon-btn" id="submitBtn" hidden title="访客投稿" aria-label="访客投稿">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="icon-btn-text">投稿</span>
+      </button>
+      <a class="icon-btn" id="githubBtn" href="https://github.com/Vardven/baja-tab" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.4 2.8 7.1 6A9.4 9.4 0 0 1 12 4.8 9.4 9.4 0 0 1 16.9 6l1.7-3.2.5 4.9A8.7 8.7 0 0 1 21.2 12.5c0 3.1-1.7 5.7-4.2 7.1V22h-2.7v-2.3a9.6 9.6 0 0 1-4.6 0V22H7v-2.4C4.5 18.2 2.8 15.6 2.8 12.5a8.7 8.7 0 0 1 2.1-4.8l.5-4.9Z"/></svg>
+      </a>
+      <button type="button" class="icon-btn" id="themeBtn" title="切换夜间模式" aria-label="切换夜间模式">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg>
+      </button>
+      <a class="icon-btn" id="adminBtn" href="/admin/" title="后台" aria-label="后台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.7.83 1.3 1.55 1.51.62.18 1.32.07 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.05c.21.72.81 1.31 1.51 1.55H21a2 2 0 1 1 0 4h-.09c-.7.24-1.3.83-1.51 1.55Z"/></svg>
+        <span class="icon-btn-text">后台</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- 首次使用提示 -->
+  <div class="setup-banner" id="setupBanner" hidden>
+    <span>站点尚未设置管理员密码，请先到后台完成设置。</span>
+    <a class="setup-banner-link" href="/admin/">去后台设置密码</a>
+  </div>
+
+  <!-- 固定头部：时钟 / 搜索 / 分类（位置由设置决定，home.js 搬运分类节点） -->
+  <section class="hero" id="hero">
+    <div class="cat-slot" id="catSlotTop"></div>
+
+    <div class="clock-block" id="clockBlock">
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate"></div>
+    </div>
+
+    <div class="cat-slot" id="catSlotAbove"></div>
+
+    <div class="search-wrap" id="searchWrap">
+      <div class="search-box" id="searchBox">
+        <button type="button" class="engine-btn" id="engineBtn" aria-haspopup="true" aria-expanded="false" title="切换搜索引擎">
+          <span class="engine-icon" id="engineIcon"></span>
+          <svg class="engine-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <input class="search-input" id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索书签，或输入关键词回车搜索">
+        <button type="button" class="search-clear" id="searchClear" hidden aria-label="清空搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <button type="button" class="search-go" id="searchGo" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+        </button>
+        <!-- 引擎折叠面板：只显图标、无底色 -->
+        <div class="engine-panel" id="enginePanel" hidden role="menu" aria-label="搜索引擎"></div>
+      </div>
+    </div>
+
+    <div class="cat-slot" id="catSlotBelow"></div>
+  </section>
+
+  <!-- 主区：左侧分类（left 布局）+ 书签滚动区 -->
+  <div class="main-row" id="mainRow">
+    <aside class="cat-slot cat-slot-left" id="catSlotLeft"></aside>
+    <main class="scroll-area" id="scrollArea">
+      <div class="grid" id="grid"></div>
+      <div class="empty-state" id="emptyState" hidden></div>
+      <div class="loading-state" id="loadingState">正在加载书签…</div>
+    </main>
+  </div>
+
+  <!-- 一言置底 -->
+  <footer class="hitokoto-bar" id="hitokotoBar" hidden>
+    <button type="button" class="hitokoto" id="hitokoto" title="打开屏保">
+      <span class="hitokoto-text" id="hitokotoText"></span>
+      <span class="hitokoto-from" id="hitokotoFrom"></span>
+      <span class="hitokoto-hint" aria-hidden="true">打开屏保</span>
+    </button>
+  </footer>
+</div>
+
+<!-- 公告弹窗 -->
+<div class="modal-mask" id="announceMask" hidden>
+  <div class="modal announce-modal" role="dialog" aria-modal="true" aria-labelledby="announceTitle">
+    <div class="announce-head">
+      <span class="announce-horn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.4"/><path d="M20.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </span>
+      <h2 id="announceTitle">站点公告</h2>
+    </div>
+    <div class="announce-site" id="announceSite"></div>
+    <p class="announce-body" id="announceBody"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="announceNever">不再显示</button>
+      <button type="button" class="btn btn-primary" id="announceOk">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 访客投稿弹窗 -->
+<div class="modal-mask" id="submitMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <h2 class="modal-title" id="submitTitle">访客投稿</h2>
+    <form id="submitForm" novalidate>
+      <label class="field">
+        <span>标题 *</span>
+        <input name="title" type="text" maxlength="120" required placeholder="站点名称">
+      </label>
+      <label class="field">
+        <span>链接 *</span>
+        <input name="url" type="url" maxlength="500" required placeholder="https://example.com">
+      </label>
+      <label class="field">
+        <span>描述</span>
+        <input name="description" type="text" maxlength="300" placeholder="一句话介绍（可选）">
+      </label>
+      <label class="field">
+        <span>分类</span>
+        <select name="category_id" id="submitCategory"></select>
+      </label>
+      <p class="form-error" id="submitError" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="submitCancel">取消</button>
+        <button type="submit" class="btn btn-primary" id="submitSend">提交投稿</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 全屏屏保 -->
+<div class="screensaver" id="screensaver" hidden role="dialog" aria-label="屏保">
+  <div class="screensaver-inner">
+    <div class="screensaver-clock" id="screensaverClock">--:--:--</div>
+    <div class="screensaver-date" id="screensaverDate"></div>
+    <p class="screensaver-hitokoto" id="screensaverHitokoto"></p>
+    <p class="screensaver-from" id="screensaverFrom"></p>
+  </div>
+  <p class="screensaver-tip">按 Esc 或点击任意处退出</p>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<!-- 分类导航模板节点由 home.js 生成并搬运到对应槽位 -->
+
+<script src="/js/shared.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>
