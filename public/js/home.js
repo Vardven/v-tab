@@ -273,8 +273,9 @@
     if (s.hitokoto_color) root.setProperty('--hitokoto-color', s.hitokoto_color);
     else root.setProperty('--hitokoto-color', 'var(--blue-2)');
     root.setProperty('--title-size', clampNum(s.title_size, 28, 14, 64) + 'px');
-    var gf = Shared.fontById ? Shared.fontById(s.global_font) : null;
-    if (gf && gf[3]) Shared.loadFont(s.global_font);
+    var gfId = s.global_font || 'zenmaru';
+    var gf = Shared.fontById ? Shared.fontById(gfId) : null;
+    if (gf && gf[3]) Shared.loadFont(gfId);
     root.setProperty('--global-font', gf ? gf[2] : 'inherit');
     root.setProperty('--hitokoto-size', clampNum(s.hitokoto_size, 16, 10, 36) + 'px');
     var clockFont = Shared.loadFont(s.clock_font);
