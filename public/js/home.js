@@ -905,13 +905,15 @@
 
   function setAccentHue(hue) {
     var root = document.documentElement.style;
-    root.setProperty('--blue-1', 'hsl(' + hue + ' 90% 62%)');
-    root.setProperty('--blue-2', 'hsl(' + hue + ' 85% 52%)');
-    root.setProperty('--blue-3', 'hsl(' + hue + ' 85% 42%)');
+    /* 与博客 Mizuki 一致：--primary = oklch(0.70 0.14 hue) */
+    root.setProperty('--hue', hue);
+    root.setProperty('--blue-1', 'oklch(0.80 0.10 ' + hue + ')');
+    root.setProperty('--blue-2', 'oklch(0.70 0.14 ' + hue + ')');
+    root.setProperty('--blue-3', 'oklch(0.58 0.15 ' + hue + ')');
   }
   function clearAccent() {
     var root = document.documentElement.style;
-    ['--blue-1', '--blue-2', '--blue-3'].forEach(function (k) { root.removeProperty(k); });
+    ['--hue', '--blue-1', '--blue-2', '--blue-3'].forEach(function (k) { root.removeProperty(k); });
   }
 
   /* 从壁纸提取主色调色相（跨域失败则保持原主题色） */
