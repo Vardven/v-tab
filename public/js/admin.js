@@ -827,7 +827,8 @@
           : '');
     }
     if (f.type === 'select') {
-      return '<select data-setting="' + key + '">' + f.options.map(function (o) {
+      var disabled = key === 'category_flow' && state.draft.category_position === 'left';
+      return '<select data-setting="' + key + '"' + (disabled ? ' disabled title="左侧竖排时不适用"' : '') + '>' + f.options.map(function (o) {
         return '<option value="' + esc(o[0]) + '"' +
           (String(value) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
       }).join('') + '</select>';
@@ -891,6 +892,7 @@
     updateDirtyUI();
     renderPreview();
     if (key === 'card_animation') replayPreviewAnimation();
+    if (key === 'category_position') buildSettingsForm();
   }
 
   /* 设置表单事件（委托，表单重建后仍有效） */
