@@ -1270,7 +1270,7 @@
         return;
       }
       state.loaded = false;
-      els.emptyState.innerHTML = '加载失败：' + esc(err.message || '网络异常')
+      els.emptyState.innerHTML = '加载失败：' + esc(err.message || '网络异常') + (localStorage.getItem('baja_api_base') ? '（接口：' + esc(localStorage.getItem('baja_api_base')) + '）' : '（未配置站点地址，请打开扩展设置填写）')
         + '<br><button type="button" class="btn btn-primary" id="retryBtn">重新加载</button>';
       els.emptyState.hidden = false;
       var retry = $('retryBtn');
