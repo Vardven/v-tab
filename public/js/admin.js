@@ -878,7 +878,7 @@
   }
 
   var openGroups = {};
-  var GLOBAL_KEYS = { site_name:1, site_description:1, site_logo:1, github_url:1, api_token:1, allow_submit:1, show_submit:1 };
+  var GLOBAL_KEYS = { site_name:1, site_description:1, logo_url:1, github_url:1, api_token:1, allow_submit:1 };
   function parseMobileOverrides(v) {
     if (!v) return {};
     if (typeof v === 'object') return Object.assign({}, v);
@@ -1069,6 +1069,7 @@
     confirmModal('恢复默认值', '把全部设置恢复为默认值？恢复后仍需点「保存设置」才会生效，API Token 也会被清空。', '恢复默认', function () {
       closeModal();
       state.draft = Object.assign({}, DEFAULT_SETTINGS);
+      state.draftMobile = {};
       buildSettingsForm();
       renderPreview();
       updateDirtyUI();
@@ -1212,6 +1213,8 @@
   $$('[data-preview-mode]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.previewMode = btn.dataset.previewMode;
+      state.editMode = state.previewMode;
+      buildSettingsForm();
       $$('[data-preview-mode]').forEach(function (b) {
         b.classList.toggle('is-active', b === btn);
       });

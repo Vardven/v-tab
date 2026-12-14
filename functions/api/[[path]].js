@@ -783,6 +783,7 @@ async function handleExport(request, env) {
         description: b.description,
         icon: b.icon,
         sort: b.sort,
+        is_private: b.is_private ? 1 : 0,
         created_at: b.created_at,
       })),
     settings: exportSettings,
@@ -855,6 +856,7 @@ function normalizeImportData(data) {
           ? String(categoryRef)
           : null,
       sort: item.sort !== undefined ? toInt(item.sort, index + 1) : index + 1,
+      is_private: item.is_private ? 1 : 0,
     });
   });
 
@@ -969,9 +971,9 @@ async function handleImport(request, env) {
     insertedBookmarks += 1;
     statements.push(
       env.DB.prepare(
-        `INSERT INTO bookmarks (id, category_id, title, url, description, icon, sort, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, categoryId, b.title, b.url, b.description, b.icon, b.sort, now),
+        `INSERT INTO bookmarks (id, category_id, title, url, description, icon, sort, is_private, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(id, categoryId, b.title, b.url, b.description, b.icon, b.sort, b.is_private || 0, now),
     );
   }
 
