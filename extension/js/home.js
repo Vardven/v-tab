@@ -774,7 +774,7 @@
       })
       .catch(function () {
         if (timer) clearTimeout(timer);
-        els.hitokotoBar.hidden = true;
+        showHitokoto('生活明朗，万物可爱。', '');
       });
   }
 
