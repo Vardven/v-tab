@@ -1218,6 +1218,11 @@
   /* ---------------- 数据加载 ---------------- */
 
   function load() {
+    /* 扩展环境：等 config.js 把站点地址同步进 localStorage 再请求，避免竞态 Failed to fetch */
+    if (window.__bajaConfigReady && !load._waited) {
+      load._waited = true;
+      return window.__bajaConfigReady.then(function () { return load(); });
+    }
     els.loadingState.hidden = false;
     els.emptyState.hidden = true;
     return Shared.api('/api/public').then(function (data) {

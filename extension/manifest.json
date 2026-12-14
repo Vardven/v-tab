@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "V Tab 微书签管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "V Tab（微书签管理） 书签导航：新标签页与网站共用同一份数据，一键收藏当前页。",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

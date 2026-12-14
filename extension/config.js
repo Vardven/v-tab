@@ -2,7 +2,7 @@
    设置变化时自动刷新。未配置时跳设置页。 */
 (function () {
   if (!window.chrome || !chrome.storage) return;
-  chrome.storage.sync.get(['siteUrl', 'apiToken']).then(function (cfg) {
+  window.__bajaConfigReady = chrome.storage.sync.get(['siteUrl', 'apiToken']).then(function (cfg) {
     var base = (cfg.siteUrl || '').replace(/\/$/, '');
     var token = cfg.apiToken || '';
     var changed = localStorage.getItem('baja_api_base') !== base ||
