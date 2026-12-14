@@ -15,6 +15,7 @@
   --clock-opacity: 1;
   --title-size: 28px;
   --hitokoto-size: 16px;
+  --hitokoto-color: var(--blue-2);
   --card-title-size: 15px;
   --card-desc-size: 13px;
   --grid-cols: 5;
@@ -627,12 +628,12 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
   border-radius: 999px;
   font-size: var(--hitokoto-size);
   line-height: 1.6;
-  color: var(--text);
+  color: var(--hitokoto-color);
   text-align: center;
   transition: background .18s ease;
 }
 .hitokoto:hover { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.hitokoto-from { margin-left: 10px; font-size: .82em; color: var(--text-muted); white-space: nowrap; }
+.hitokoto-from { margin-left: 10px; font-size: .82em; color: inherit; opacity: .75; white-space: nowrap; }
 .hitokoto-hint {
   position: absolute;
   left: 50%;

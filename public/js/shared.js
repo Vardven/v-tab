@@ -33,7 +33,7 @@
     blur_mobile: '',
     dark_mode: 'auto',
     title_size: 28,
-    hitokoto_size: 16,
+    hitokoto_size: 16, hitokoto_color: '',
     card_title_size: 15,
     card_desc_size: 13,
     allow_submit: false,

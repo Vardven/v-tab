@@ -18,7 +18,7 @@
     card_animation: 'slideUp', respect_reduced_motion: false,
     wallpaper: '', wallpaper_mobile: '', blur: 0, blur_mobile: '',
     dark_mode: 'auto',
-    title_size: 28, hitokoto_size: 16, card_title_size: 15, card_desc_size: 13,
+    title_size: 28, hitokoto_size: 16, hitokoto_color: '', card_title_size: 15, card_desc_size: 13,
     allow_submit: false, api_token: ''
   };
   var DEFAULT_SETTINGS = Object.assign({}, FALLBACK_DEFAULTS, Shared.DEFAULT_SETTINGS || {});
@@ -71,13 +71,14 @@
       fields: [
         { key: 'show_clock', label: '显示时钟', type: 'switch' },
         { key: 'clock_size', label: '时钟字号', type: 'range', min: 32, max: 96, step: 1, unit: 'px' },
-        { key: 'clock_color', label: '时钟颜色', type: 'color', help: '留空跟随标题颜色；日期行颜色跟随时钟。' },
+        { key: 'clock_color', label: '时钟颜色', type: 'color', help: '留空跟随主题色（壁纸主题色）；日期行颜色跟随时钟。' },
         { key: 'clock_opacity', label: '时钟不透明度', type: 'range', min: 10, max: 100, step: 1, unit: '%' },
         { key: 'clock_shadow', label: '时钟阴影', type: 'switch' },
         { key: 'clock_bold', label: '时钟粗体', type: 'switch' },
         { key: 'title_size', label: '站点名称字号', type: 'range', min: 16, max: 48, step: 1, unit: 'px', help: '控制左上角文字 Logo 的大小。' },
         { key: 'hitokoto_custom', label: '自定义一言', type: 'text', placeholder: '留空使用一言接口；填写则固定显示这句', help: '纯文本展示，不跳转。' },
         { key: 'hitokoto_size', label: '一言字号', type: 'range', min: 12, max: 24, step: 1, unit: 'px' },
+        { key: 'hitokoto_color', label: '一言颜色', type: 'color', help: '留空跟随主题色（壁纸主题色）。' },
         { key: 'hide_hitokoto', label: '隐藏一言', type: 'switch' },
         { key: 'screensaver_shadow', label: '屏保阴影', type: 'switch', help: '全屏屏保中时间与一言的阴影。' },
         { key: 'screensaver_bold', label: '屏保粗体', type: 'switch' }
@@ -1070,7 +1071,7 @@
     var cols = mobile ? (Number(s.mobile_grid_cols) || 2) : (Number(s.grid_cols) || 5);
     var clockScale = mobile ? 0.52 : 0.62;
     var clockSize = Math.round((Number(s.clock_size) || 64) * clockScale);
-    var clockColor = s.clock_color || 'inherit';
+    var clockColor = s.clock_color || 'var(--accent)';
     var clockShadow = s.clock_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.4),0 14px 28px rgba(2,6,23,.45),0 24px 60px rgba(56,189,248,.4)' : 'none';
     var hitokoto = s.hitokoto_custom || '山重水复疑无路，柳暗花明又一村。';
 
@@ -1164,7 +1165,7 @@
       : '<div class="pv-content">' + cardsHtml + '</div>';
 
     var hitokotoHtml = s.hide_hitokoto ? ''
-      : '<div class="pv-hitokoto" data-pv-hitokoto title="点开屏保预览" style="font-size:' +
+      : '<div class="pv-hitokoto" data-pv-hitokoto title="点开屏保预览" style="color:' + esc(s.hitokoto_color || 'var(--accent)') + ';font-size:' +
           Math.max(11, Math.round((Number(s.hitokoto_size) || 16) * 0.9)) + 'px">' +
           esc(hitokoto) + '</div>';
 

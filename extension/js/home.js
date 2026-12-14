@@ -232,7 +232,9 @@
     root.setProperty('--clock-size', clampNum(s.clock_size, 64, 20, 160) + 'px');
     root.setProperty('--clock-opacity', String(clampNum(s.clock_opacity, 100, 5, 100) / 100));
     if (s.clock_color) root.setProperty('--clock-color', s.clock_color);
-    else root.removeProperty('--clock-color');
+    else root.setProperty('--clock-color', 'var(--blue-2)'); /* 留空跟随主题色 */
+    if (s.hitokoto_color) root.setProperty('--hitokoto-color', s.hitokoto_color);
+    else root.setProperty('--hitokoto-color', 'var(--blue-2)');
     root.setProperty('--title-size', clampNum(s.title_size, 28, 14, 64) + 'px');
     root.setProperty('--hitokoto-size', clampNum(s.hitokoto_size, 16, 10, 36) + 'px');
     root.setProperty('--card-title-size', clampNum(s.card_title_size, 15, 10, 28) + 'px');
