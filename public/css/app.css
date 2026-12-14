@@ -312,7 +312,8 @@ html[data-theme="dark"] .engine-option.is-active { color: var(--blue-1); }
 .category-list {
   display: flex;
   gap: 8px;
-  padding: 4px 2px;
+  padding: 14px 12px;
+  margin: -10px -10px;
   scrollbar-width: none;
 }
 .category-list::-webkit-scrollbar { display: none; }
