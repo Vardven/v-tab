@@ -1106,4 +1106,4 @@ body:not(.is-loaded) .content-row { visibility: hidden; }
 
 body { font-family: var(--global-font, inherit); }
 
-body.screensaver-open .app, body.screensaver-open .hitokoto-bar { opacity: 0 !important; pointer-events: none !important; }
+body.screensaver-open .app, body.screensaver-open .hitokoto-bar { display: none !important; }
