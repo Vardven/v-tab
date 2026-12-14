@@ -807,8 +807,7 @@
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
   document.addEventListener('fullscreenchange', function () {
-    if (!document.fullscreenElement) els.screensaver.hidden = true;
-    document.body.classList.remove('screensaver-open');
+    if (!document.fullscreenElement) { els.screensaver.hidden = true; document.body.classList.remove('screensaver-open'); }
   });
 
   els.hitokoto.addEventListener('click', openScreensaver);
