@@ -20,7 +20,7 @@ const DEFAULT_SETTINGS = {
   site_name: 'V Tab（微书签管理）',
   site_description: '',
   logo_url: '',
-  github_url: 'https://github.com/Vardven/baja-tab',
+  github_url: 'https://github.com/Vardven/v-tab',
   show_clock: true,
   clock_size: 64,
   clock_color: '',
