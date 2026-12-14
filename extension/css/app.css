@@ -1049,7 +1049,7 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
   .clock-time { white-space: nowrap; font-size: min(var(--clock-size), 11.5vw); }
   body.cat-left .cat-drawer-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    margin: 12px auto 0; padding: 8px 20px; border-radius: 999px;
+    margin: 12px 0 0; padding: 8px 20px; border-radius: 999px; position: relative; z-index: 1;
     color: var(--text); font-weight: 700; font-size: 14px;
     background: var(--capsule-bg); border: 1px solid var(--glass-border);
     backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
@@ -1076,3 +1076,5 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
 
 /* 数据加载前不显示空的左侧分组面板 */
 body:not(.is-loaded) .content-row { visibility: hidden; }
+
+.search-wrap { position: relative; z-index: 80; }
