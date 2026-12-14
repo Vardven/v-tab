@@ -77,7 +77,7 @@
 
   /* 按默认值类型做容错合并：后端可能把布尔/数字存成字符串 */
   function mergeSettings(incoming) {
-    if (incoming && window.innerWidth <= 640 && incoming.mobile_overrides) {
+    if (incoming && window.innerWidth <= 640 && incoming.mobile_overrides && !document.body.classList.contains('is-preview')) {
       var ov = incoming.mobile_overrides;
       if (typeof ov === 'string') { try { ov = JSON.parse(ov); } catch (e) { ov = null; } }
       if (ov && typeof ov === 'object') incoming = Object.assign({}, incoming, ov);
