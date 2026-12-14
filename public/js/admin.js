@@ -1227,6 +1227,12 @@
     }
   });
 
+  /* 屏保预览：工具栏按钮直接打开预览框内的全屏屏保 */
+  $('#screensaverPreviewBtn').addEventListener('click', function () {
+    var saver = $('[data-pv-screensaver]', $('#previewFrame'));
+    if (saver) saver.hidden = false;
+  });
+
   /* 公告预览 */
   $('#announcePreviewBtn').addEventListener('click', function () {
     var s = state.draft;
