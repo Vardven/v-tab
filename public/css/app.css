@@ -1053,12 +1053,15 @@ body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size
     box-shadow: 0 10px 26px rgba(60, 60, 180, .4);
   }
   body.cat-left .cat-slot-left {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 85;
-    width: min(260px, 78vw); padding: 18px 14px;
-    transform: translateX(-105%); transition: transform .28s cubic-bezier(.22,.9,.3,1);
+    position: fixed; top: 50%; left: 14px; z-index: 85;
+    width: min(280px, 82vw); padding: 0;
+    transform: translate(-115%, -50%); transition: transform .28s cubic-bezier(.22,.9,.3,1);
   }
-  body.cat-left.drawer-open .cat-slot-left { transform: none; }
-  body.cat-left .cat-slot-left .category-nav { height: 100%; }
+  body.cat-left.drawer-open .cat-slot-left { transform: translate(0, -50%); }
+  body.cat-left.drawer-open .cat-drawer-btn { opacity: 0; pointer-events: none; }
+  body.cat-left .cat-slot-left .category-nav { height: auto; max-height: 86dvh; overflow-y: auto; }
+  body.cat-left .cat-slot-left .category-list { overflow-x: visible; }
+  body.cat-left .capsule-count { flex: none; }
   body.cat-left .capsule { white-space: nowrap; }
   .cat-drawer-mask {
     position: fixed; inset: 0; z-index: 84;
