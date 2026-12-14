@@ -198,7 +198,7 @@
       parts.forEach(function (p) { map[p.type] = p.value; });
       var st = state.settings || {};
       greg = st.clock_show_date === false ? '' :
-        (map.year || '') + '年' + (map.month || '') + (map.day || '') + '日';
+        (map.year || '') + '年' + (map.month || '') + (/月$/.test(map.month || '') ? '' : '月') + (map.day || '') + '日';
       if (st.clock_weekday !== false && map.weekday) greg += (greg ? ' ' : '') + map.weekday;
     } catch (e) {
       greg = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
@@ -239,11 +239,11 @@
     }
     if (!els.screensaver.hidden) els.screensaverClock.textContent = time;
     var date = dateLine(now);
-    if (date !== lastDateText) {
-      lastDateText = date;
-      els.clockDate.textContent = date;
-      els.screensaverDate.textContent = date;
-    }
+    lastDateText = date;
+    els.clockDate.textContent = date;
+    els.clockDate.hidden = !date;
+    els.screensaverDate.textContent = date;
+    els.screensaverDate.hidden = !date;
   }
 
   /* ---------------- 设置应用 ---------------- */
