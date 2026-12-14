@@ -867,7 +867,7 @@ html[data-theme="dark"] .card-icon { background: rgba(255, 255, 255, .10); }
 .screensaver-hitokoto {
   font-family: var(--hitokoto-font, inherit);
   color: var(--hitokoto-color);
-  margin: auto 0;
+  margin: auto 0; transform: translateY(-5vh);
   font-size: clamp(21px, 4.2vw, 36px);
   line-height: 1.65;
 }
