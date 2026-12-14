@@ -12,3 +12,6 @@ International（CC BY-NC-SA 4.0）许可证。
 - 相同方式共享：衍生作品必须以相同许可证（CC BY-NC-SA 4.0）发布。
 
 许可证全文：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-Hans
+
+- 优先回馈上游：二次开发产生的新功能与修复，优先以 Pull Request 形式
+  提交回原仓库 https://github.com/Vardven/baja-tab 。
