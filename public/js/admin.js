@@ -864,9 +864,14 @@
       '" placeholder="' + esc(f.placeholder || '') + '" spellcheck="false">';
   }
 
+  var openGroups = {};
   function buildSettingsForm() {
     $('#settingsForm').innerHTML = SETTINGS_GROUPS.map(function (group) {
-      return '<div class="settings-group"><h3>' + esc(group.title) + '</h3>' +
+      var open = !!openGroups[group.title];
+      return '<div class="settings-group' + (open ? ' is-open' : '') + '">' +
+        '<button type="button" class="settings-group-head" data-group-toggle="' + esc(group.title) + '">' +
+        '<h3>' + esc(group.title) + '</h3><span class="settings-caret">▸</span></button>' +
+        '<div class="settings-group-body"' + (open ? '' : ' hidden') + '>' +
         (group.hint ? '<p class="group-hint">' + esc(group.hint) + '</p>' : '') +
         group.fields.map(function (f) {
           var wide = (f.type === 'text' || f.type === 'textarea' || f.type === 'token' || f.type === 'color' || f.type === 'font')
@@ -877,7 +882,7 @@
             (f.help ? '<div class="setting-help">' + esc(f.help) + '</div>' : '') + '</div>' +
             '<div class="setting-control' + wide + sw + '">' +
               fieldControlHtml(f, state.draft[f.key]) + '</div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div></div>';
     }).join('');
   }
 
@@ -945,6 +950,13 @@
   });
 
   $('#settingsForm').addEventListener('click', function (e) {
+    var groupHead = e.target.closest('[data-group-toggle]');
+    if (groupHead) {
+      var title = groupHead.dataset.groupToggle;
+      openGroups[title] = !openGroups[title];
+      buildSettingsForm();
+      return;
+    }
     var fontBtn = e.target.closest('[data-font-pick]');
     if (fontBtn) {
       setDraft(fontBtn.dataset.fontKey || 'hitokoto_font', fontBtn.dataset.fontPick);

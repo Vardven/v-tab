@@ -540,3 +540,13 @@ textarea { resize: vertical; min-height: 64px; }
   width: 390px; height: 760px;
   transform: scale(0.846);
 }
+
+.settings-group-head {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 4px 0; background: none; border: none;
+  cursor: pointer; color: inherit; font: inherit; text-align: left;
+}
+.settings-group-head h3 { margin: 0; }
+.settings-caret { font-size: 15px; color: var(--muted); transition: transform .2s ease; }
+.settings-group.is-open .settings-caret { transform: rotate(90deg); }
+.settings-group-body { padding-top: 8px; }
