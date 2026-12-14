@@ -20,9 +20,9 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "baja-tab"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "6ec4cf36-4d97-47e1-9fca-a0d7e1c00dc1"
 
 # KV 命名空间，绑定名必须是 KV（后端代码按 env.KV 读取，存管理员密码哈希与 session）
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "adab6c42ab2f4d1ca94d373810a0bbc9"
