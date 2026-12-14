@@ -828,7 +828,8 @@
     }
     if (f.type === 'select') {
       var disabled = key === 'category_flow' && state.draft.category_position === 'left';
-      return '<select data-setting="' + key + '"' + (disabled ? ' disabled title="左侧竖排时不适用"' : '') + '>' + f.options.map(function (o) {
+      var opts = disabled ? [['vertical', '单列竖滚']] : f.options;
+      return '<select data-setting="' + key + '"' + (disabled ? ' disabled title="左侧竖排固定单列竖滚"' : '') + '>' + opts.map(function (o) {
         return '<option value="' + esc(o[0]) + '"' +
           (String(value) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
       }).join('') + '</select>';
