@@ -748,6 +748,10 @@
       els.hitokotoBar.hidden = true;
       return;
     }
+    if (document.body.classList.contains('is-preview')) {
+      showHitokoto(state.hitokotoText || '生活明朗，万物可爱。', state.hitokotoFrom || '');
+      return;
+    }
     if (state.hitokotoText && !(s.hitokoto_custom && s.hitokoto_custom.trim())) {
       els.hitokotoBar.hidden = false;
       return;

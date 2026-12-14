@@ -1106,3 +1106,5 @@ body:not(.is-loaded) .content-row { visibility: hidden; }
 .screensaver.is-bold .screensaver-clock { font-family: var(--clock-font, inherit); color: var(--clock-color); }
 .screensaver.has-shadow .screensaver-clock { font-family: var(--clock-font, inherit); color: var(--clock-color); }
 .clock-date[hidden], .screensaver-date[hidden] { display: none !important; }
+
+.hitokoto-bar[hidden] { display: none !important; }
