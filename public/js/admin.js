@@ -1101,148 +1101,44 @@
     return source.slice(0, 15);
   }
 
+  var previewIframe = null;
+  var previewReady = false;
+  function sendPreview() {
+    if (!previewIframe || !previewReady || !previewIframe.contentWindow) return;
+    var counts = {};
+    state.bookmarks.forEach(function (b) { counts[b.category_id] = (counts[b.category_id] || 0) + 1; });
+    previewIframe.contentWindow.postMessage({
+      type: 'baja-preview',
+      settings: state.draft,
+      categories: state.categories.map(function (c) {
+        return Object.assign({}, c, { count: counts[c.id] || 0 });
+      }),
+      bookmarks: state.bookmarks
+    }, '*');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'baja-preview-ready') {
+      previewReady = true;
+      sendPreview();
+    }
+  });
+
   function renderPreview() {
     var frame = $('#previewFrame');
     if (!frame) return;
-    var s = state.draft;
     var mobile = state.previewMode === 'mobile';
     frame.className = 'preview-frame preview-frame--' + (mobile ? 'mobile' : 'desktop');
-
-    var wallpaper = mobile ? (s.wallpaper_mobile || s.wallpaper) : s.wallpaper;
-    var blur = mobile
-      ? (s.blur_mobile === '' || s.blur_mobile == null ? Number(s.blur) || 0 : Number(s.blur_mobile) || 0)
-      : (Number(s.blur) || 0);
-    var cols = mobile ? (Number(s.mobile_grid_cols) || 2) : (Number(s.grid_cols) || 5);
-    var clockScale = mobile ? 0.52 : 0.62;
-    var clockSize = Math.round((Number(s.clock_size) || 64) * clockScale);
-    var clockColor = s.clock_color || 'var(--accent)';
-    var clockFont = Shared.loadFont(s.clock_font)[2] || 'inherit';
-    var clockShadow = s.clock_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.4),0 14px 28px rgba(2,6,23,.45),0 24px 60px rgba(56,189,248,.4)' : 'none';
-    var hitokoto = s.hitokoto_custom || '山重水复疑无路，柳暗花明又一村。';
-
-    /* 分类胶囊：全部 + 顶级分类（含计数） */
-    var topCats = childrenOf('');
-    var capsuleCats = topCats.length ? topCats : [
-      { id: 'sample1', name: '常用' }, { id: 'sample2', name: '工作' }, { id: 'sample3', name: '娱乐' }
-    ];
-    function capsulesHtml(extraClass) {
-      var flowClass = s.category_flow === 'multi' ? 'pv-capsules--multi' : 'pv-capsules--single';
-      var items = [{ id: '', name: '全部', count: state.bookmarks.length }].concat(
-        capsuleCats.map(function (c) {
-          return { id: String(c.id), name: c.name, count: bookmarkCountOf(c.id) };
-        })
-      );
-      return '<div class="pv-capsules ' + flowClass + (extraClass ? ' ' + extraClass : '') + '">' +
-        items.map(function (c) {
-          var active = String(state.previewCategory) === String(c.id);
-          return '<button type="button" class="pv-capsule' + (active ? ' is-active' : '') +
-            '" data-pv-category="' + esc(c.id) + '">' + esc(c.name) +
-            (s.show_category_count
-              ? '<span class="pv-count">（' + c.count + '）</span>' : '') +
-            '</button>';
-        }).join('') + '</div>';
+    if (!previewIframe) {
+      previewIframe = document.createElement('iframe');
+      previewIframe.className = 'preview-iframe';
+      previewIframe.src = '/?preview=1';
+      previewIframe.title = '首页预览';
+      frame.innerHTML = '';
+      frame.appendChild(previewIframe);
     }
-
-    var headHtml = '<div class="pv-head">' +
-      '<div class="pv-logo">' +
-        (s.logo_url
-          ? '<img src="' + esc(s.logo_url) + '" alt="' + esc(s.site_name || '') + '" onerror="this.remove()">'
-          : '<span style="font-size:' + Math.round((Number(s.title_size) || 28) * 0.72) + 'px">' +
-              esc(s.site_name || 'Baja Tab') + '</span>') +
-      '</div>' +
-      (s.github_url
-        ? '<span class="pv-github" title="GitHub"><svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></span>'
-        : '') +
-      '</div>';
-
-    var clockHtml = s.show_clock
-      ? '<div class="pv-clock-wrap">' +
-          '<div class="pv-clock" style="font-size:' + clockSize + 'px;color:' + esc(clockColor) +
-            ';opacity:' + ((Number(s.clock_opacity) || 100) / 100) +
-            ';font-weight:' + (s.clock_bold ? '700' : '400') +
-            ';font-family:' + esc(clockFont) + ';text-shadow:' + clockShadow + '">' + clockText() + '</div>' +
-          '<div class="pv-date" style="color:' + esc(clockColor) +
-            ';opacity:' + ((Number(s.clock_opacity) || 100) / 100) +
-            ';font-weight:' + (s.clock_bold ? '600' : '400') +
-            ';text-shadow:' + clockShadow + '">' + dateText() + '</div>' +
-        '</div>'
-      : '';
-
-    var curEngine = ENGINES.filter(function (e) { return e.id === state.previewEngine; })[0] || ENGINES[0];
-    var searchHtml = s.search_enabled
-      ? '<div class="pv-search">' +
-          '<button type="button" class="pv-engine-btn" data-pv-engine-toggle title="当前：' + esc(curEngine.name) + '（点击切换）">' +
-            engineIconHtml(curEngine) +
-            '<svg class="pv-engine-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
-          '</button>' +
-          '<input type="text" placeholder="' + (curEngine.id === 'local' ? '搜索书签标题 / 描述 / 链接…' : '在 ' + esc(curEngine.name) + ' 搜索，回车跳转') + '" aria-label="预览搜索框">' +
-          '<div class="pv-engine-panel" data-pv-engine-panel hidden>' +
-            ENGINES.map(function (e) {
-              return '<button type="button" class="pv-engine-option' +
-                (state.previewEngine === e.id ? ' is-active' : '') +
-                '" data-pv-engine="' + esc(e.id) + '">' + engineIconHtml(e) +
-                '<span>' + esc(e.name) + '</span></button>';
-            }).join('') +
-          '</div></div>'
-      : '';
-
-    var cardsHtml = '<div class="pv-cards" style="grid-template-columns:repeat(' + cols + ',1fr)">' +
-      previewCards().map(function (b) {
-        var icon = b.icon && isUrlLike(b.icon)
-          ? '<img src="' + esc(b.icon) + '" alt="" loading="lazy" onerror="this.remove()">'
-          : esc((String(b.title || '?').trim().charAt(0) || '?').toUpperCase());
-        return '<div class="pv-card pv-card--' + esc(s.card_style || 'style2') + '">' +
-          '<div class="pv-card-head"><span class="pv-card-icon">' + icon + '</span>' +
-          '<span class="pv-card-title" style="font-size:' +
-            Math.max(11, Math.round((Number(s.card_title_size) || 15) * 0.92)) + 'px">' +
-            esc(b.title || b.url) + '</span></div>' +
-          (b.description
-            ? '<div class="pv-card-desc" style="font-size:' +
-                Math.max(10, Math.round((Number(s.card_desc_size) || 13) * 0.92)) + 'px">' +
-                esc(b.description) + '</div>'
-            : '') +
-          '</div>';
-      }).join('') + '</div>';
-
-    var position = s.category_position === 'left' ? 'left' : 'below_search';
-    var contentHtml = position === 'left'
-      ? '<div class="pv-content">' + capsulesHtml('pv-capsules--left') + cardsHtml + '</div>'
-      : '<div class="pv-content">' + cardsHtml + '</div>';
-
-    var hitokotoHtml = s.hide_hitokoto ? ''
-      : '<div class="pv-hitokoto" data-pv-hitokoto title="点开屏保预览" style="color:' + esc(s.hitokoto_color || 'var(--accent)') +
-          ';font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-size:' +
-          Math.max(11, Math.round((Number(s.hitokoto_size) || 16) * 0.9)) + 'px">' +
-          esc(hitokoto) + '</div>';
-
-    frame.innerHTML =
-      '<div class="pv" data-theme="' + resolvedTheme(s) + '">' +
-        (wallpaper
-          ? '<div class="pv-wallpaper" style="background-image:url(&quot;' + esc(wallpaper) +
-            '&quot;);filter:blur(' + blur + 'px)"></div>'
-          : '') +
-        '<div class="pv-inner">' +
-          headHtml +
-          clockHtml +
-          searchHtml +
-          (position === 'below_search' ? capsulesHtml() : '') +
-          contentHtml +
-          hitokotoHtml +
-        '</div>' +
-        "<div class=\"pv-screensaver\" data-pv-screensaver" + (state.previewScreensaver ? '' : ' hidden') + '>' +
-          '<div class="pv-screensaver-time" style="font-weight:' + (s.screensaver_bold ? '700' : '400') +
-            ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.45),0 14px 28px rgba(2,6,23,.55),0 24px 60px rgba(56,189,248,.45)' : 'none') + '">' +
-            clockText() + '</div>' +
-          '<div class="pv-screensaver-date">' + dateText() + '</div>' +
-          '<div class="pv-screensaver-text" style="color:' + esc(s.hitokoto_color || 'var(--accent)') + ';font-family:' + esc(Shared.loadFont(s.hitokoto_font)[2] || 'inherit') + ';font-weight:' + (s.screensaver_bold ? '600' : '400') +
-            ';text-shadow:' + (s.screensaver_shadow ? '0 1px 0 rgba(125,211,252,.4),0 2px 0 rgba(37,99,235,.35),0 3px 1px rgba(2,6,23,.4),0 8px 18px rgba(2,6,23,.5),0 14px 36px rgba(56,189,248,.4)' : 'none') + '">' +
-            esc(hitokoto) + '</div>' +
-          '<div class="pv-screensaver-tip">屏保预览 · 点击任意处关闭</div>' +
-        '</div>' +
-      '</div>';
+    sendPreview();
   }
 
-  /* 预览动画：点选即播，始终播放（不受 respect_reduced_motion 影响） */
   function replayPreviewAnimation() {
     var cards = $$('#previewFrame .pv-card');
     if (!cards.length) return;
@@ -1306,24 +1202,16 @@
     }
   });
 
-  /* 屏保预览：工具栏按钮直接打开预览框内的全屏屏保 */
   $('#screensaverPreviewBtn').addEventListener('click', function () {
-    state.previewScreensaver = true;
-    var saver = $('[data-pv-screensaver]', $('#previewFrame'));
-    if (saver) saver.hidden = false;
+    if (previewIframe && previewIframe.contentWindow) {
+      previewIframe.contentWindow.postMessage({ type: 'baja-preview-screensaver' }, '*');
+    }
   });
 
-  /* 公告预览 */
   $('#announcePreviewBtn').addEventListener('click', function () {
-    var s = state.draft;
-    var body = String(s.site_description || '').trim();
-    openModal('站点公告预览',
-      '<div class="announce-head"><span aria-hidden="true">📣</span>站点公告</div>' +
-      '<div class="announce-divider">' + esc(s.site_name || 'Baja Tab') + '</div>' +
-      '<div class="announce-body">' +
-        (body ? esc(body) : '<span class="muted">（站点描述为空，访客不会看到公告弹窗。在「站点信息 → 站点描述 / 公告内容」里填写后，这里会显示公告正文。）</span>') +
-      '</div>',
-      [{ label: '知道了', kind: 'primary', onClick: closeModal }]);
+    if (previewIframe && previewIframe.contentWindow) {
+      previewIframe.contentWindow.postMessage({ type: 'baja-preview-announce' }, '*');
+    }
   });
 
   /* ---------- 导入导出 ---------- */

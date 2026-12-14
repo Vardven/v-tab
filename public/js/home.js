@@ -761,7 +761,7 @@
     els.screensaver.classList.toggle('has-shadow', !!state.settings.screensaver_shadow);
     els.screensaver.hidden = false;
     tickClock();
-    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    if (!document.body.classList.contains('is-preview') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
   }
 
   function closeScreensaver() {
@@ -1228,5 +1228,32 @@
   renderEngine();
   tickClock();
   setInterval(tickClock, 1000);
-  load();
+  if (new URLSearchParams(location.search).get('preview') === '1') {
+    /* 后台预览模式：不请求接口，接收后台 postMessage 的草稿设置与数据，用真实首页渲染 */
+    document.body.classList.add('is-preview');
+    els.loadingState.hidden = true;
+    window.addEventListener('message', function (e) {
+      var msg = e.data || {};
+      if (msg.type === 'baja-preview') {
+        state.settings = mergeSettings(msg.settings);
+        state.categories = Array.isArray(msg.categories) ? msg.categories : [];
+        state.bookmarks = Array.isArray(msg.bookmarks) ? msg.bookmarks : [];
+        state.authed = true;
+        state.loaded = true;
+        applySettings();
+        renderCategories();
+        renderGrid(false);
+        loadHitokoto();
+      } else if (msg.type === 'baja-preview-screensaver') {
+        openScreensaver(false);
+      } else if (msg.type === 'baja-preview-announce') {
+        els.announceSite.textContent = state.settings.site_name;
+        els.announceBody.textContent = state.settings.site_description || '（站点描述为空）';
+        els.announceMask.hidden = false;
+      }
+    });
+    if (window.parent !== window) window.parent.postMessage({ type: 'baja-preview-ready' }, '*');
+  } else {
+    load();
+  }
 })();

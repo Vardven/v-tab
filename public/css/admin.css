@@ -526,3 +526,17 @@ textarea { resize: vertical; min-height: 64px; }
 }
 .font-option:hover { transform: translateY(-2px); }
 .font-option.is-active { background: var(--accent); color: #fff; font-weight: 700; }
+
+/* 真实首页 iframe 预览：桌面按 1280 宽缩放，手机按 390 宽缩放 */
+.preview-frame { position: relative; }
+.preview-frame--desktop { height: 420px; }
+.preview-frame--mobile { height: 640px; }
+.preview-iframe { border: 0; display: block; transform-origin: top left; background: #fff; }
+.preview-frame--desktop .preview-iframe {
+  width: 1280px; height: 960px;
+  transform: scale(0.4375);
+}
+.preview-frame--mobile .preview-iframe {
+  width: 390px; height: 760px;
+  transform: scale(0.846);
+}
