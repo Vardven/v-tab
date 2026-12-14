@@ -108,7 +108,16 @@
         init.body = JSON.stringify(opts.body);
       }
     }
-    return fetch(path, init).then(function (res) {
+    var base = '';
+    var token = '';
+    try {
+      base = localStorage.getItem('baja_api_base') || '';
+      token = localStorage.getItem('baja_api_token') || '';
+    } catch (e) { /* 忽略 */ }
+    if (base && token && !init.headers.Authorization) {
+      init.headers.Authorization = 'Bearer ' + token;
+    }
+    return fetch(base + path, init).then(function (res) {
       return res.text().then(function (text) {
         var data = null;
         if (text) {

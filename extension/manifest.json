@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Baja Tab",
+  "version": "1.0.0",
+  "description": "Baja Tab 书签导航：新标签页与网站共用同一份数据，一键收藏当前页。",
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "action": { "default_popup": "popup.html", "default_title": "收藏到 Baja Tab" },
+  "options_page": "options.html",
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "contextMenus", "activeTab", "tabs"],
+  "host_permissions": ["https://*/*", "http://*/*"]
+}

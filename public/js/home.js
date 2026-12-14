@@ -1130,6 +1130,7 @@
     els.emptyState.hidden = true;
     return Shared.api('/api/public').then(function (data) {
       data = data || {};
+      lsSet('baja_public_cache', JSON.stringify(data));
       state.settings = mergeSettings(data.settings);
       state.categories = Array.isArray(data.categories) ? data.categories : [];
       state.bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks : [];
@@ -1156,6 +1157,20 @@
       loadHitokoto();
       maybeShowAnnouncement();
     }).catch(function (err) {
+      var cached = null;
+      try { cached = JSON.parse(lsGet('baja_public_cache') || 'null'); } catch (e) { cached = null; }
+      if (cached) {
+        state.settings = mergeSettings(cached.settings);
+        state.categories = Array.isArray(cached.categories) ? cached.categories : [];
+        state.bookmarks = Array.isArray(cached.bookmarks) ? cached.bookmarks : [];
+        state.loaded = true;
+        applySettings();
+        renderCategories();
+        renderGrid(true);
+        loadHitokoto();
+        toast('网络异常，已显示本地缓存');
+        return;
+      }
       state.loaded = false;
       els.emptyState.innerHTML = '加载失败：' + esc(err.message || '网络异常')
         + '<br><button type="button" class="btn btn-primary" id="retryBtn">重新加载</button>';
