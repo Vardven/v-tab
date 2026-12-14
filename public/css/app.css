@@ -187,7 +187,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .cat-slot:empty { display: none; }
 
 .clock-block { text-align: center; user-select: none; }
-.clock-time {
+.clock-time { font-family: var(--clock-font, inherit);
   font-size: var(--clock-size);
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
@@ -195,9 +195,9 @@ html[data-theme="dark"] .icon-moon { display: none; }
   color: var(--clock-color);
   opacity: var(--clock-opacity);
 }
-.clock-block.is-bold .clock-time { font-weight: 800; }
-.clock-block:not(.is-bold) .clock-time { font-weight: 400; }
-.clock-block.has-shadow .clock-time { text-shadow:
+.clock-block.is-bold .clock-time { font-family: var(--clock-font, inherit); font-weight: 800; }
+.clock-block:not(.is-bold) .clock-time { font-family: var(--clock-font, inherit); font-weight: 400; }
+.clock-block.has-shadow .clock-time { font-family: var(--clock-font, inherit); text-shadow:
     0 1px 0 rgba(199, 199, 252, .55),
     0 2px 0 rgba(165, 165, 250, .45),
     0 3px 0 rgba(124, 124, 244, .40),
@@ -1002,3 +1002,12 @@ body.minimal .setup-banner,
 body.minimal .main-row,
 body.minimal .hitokoto-bar { display: none !important; }
 /* 极简模式只隐藏其余元素，时钟与搜索框保持原位不动 */
+
+.clock-digit { display: inline-block; }
+.clock-digit.is-jumping { animation: digit-jump .45s cubic-bezier(.22, .9, .3, 1); }
+@keyframes digit-jump {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-0.14em) scale(1.06); }
+  100% { transform: translateY(0); }
+}
+body.minimal .clock-time { font-size: var(--clock-size-minimal, var(--clock-size)); }

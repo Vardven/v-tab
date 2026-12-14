@@ -191,7 +191,10 @@
       }).formatToParts(now);
       var map = {};
       parts.forEach(function (p) { map[p.type] = p.value; });
-      greg = (map.year || '') + '年' + (map.month || '') + (map.day || '') + '日 ' + (map.weekday || '');
+      var st = state.settings || {};
+      greg = st.clock_show_date === false ? '' :
+        (map.year || '') + '年' + (map.month || '') + (map.day || '') + '日';
+      if (st.clock_weekday !== false && map.weekday) greg += (greg ? ' ' : '') + map.weekday;
     } catch (e) {
       greg = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
     }
@@ -204,16 +207,29 @@
       lparts.forEach(function (p) { lmap[p.type] = p.value; });
       var dayNum = parseInt(lmap.day, 10);
       var dayText = (dayNum >= 1 && dayNum <= 30) ? LUNAR_DAYS[dayNum - 1] : (lmap.day || '');
-      if (lmap.month) lunar = '农历' + lmap.month + dayText;
+      if (lmap.month && (state.settings || {}).clock_lunar !== false) lunar = '农历' + lmap.month + dayText;
     } catch (e) { lunar = ''; }
-    return lunar ? greg + ' · ' + lunar : greg;
+    return [greg, lunar].filter(Boolean).join(' · ');
   }
 
   var lastDateText = '';
+  var lastTimeText = '';
   function tickClock() {
     var now = new Date();
-    var time = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
-    els.clockTime.textContent = time;
+    var showSec = (state.settings || {}).clock_seconds !== false;
+    var time = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) +
+      (showSec ? ':' + pad2(now.getSeconds()) : '');
+    if (time !== lastTimeText) {
+      var prev = lastTimeText;
+      lastTimeText = time;
+      if ((state.settings || {}).clock_jump !== false && prev && prev.length === time.length) {
+        els.clockTime.innerHTML = time.split('').map(function (ch, i) {
+          return '<span class="clock-digit' + (prev[i] !== ch ? ' is-jumping' : '') + '">' + ch + '</span>';
+        }).join('');
+      } else {
+        els.clockTime.textContent = time;
+      }
+    }
     if (!els.screensaver.hidden) els.screensaverClock.textContent = time;
     var date = dateLine(now);
     if (date !== lastDateText) {
@@ -237,6 +253,12 @@
     else root.setProperty('--hitokoto-color', 'var(--blue-2)');
     root.setProperty('--title-size', clampNum(s.title_size, 28, 14, 64) + 'px');
     root.setProperty('--hitokoto-size', clampNum(s.hitokoto_size, 16, 10, 36) + 'px');
+    var clockFont = Shared.loadFont(s.clock_font);
+    if (clockFont[2]) root.setProperty('--clock-font', clockFont[2]);
+    else root.removeProperty('--clock-font');
+    root.setProperty('--clock-size-minimal',
+      (Number(s.clock_size_minimal) > 0 ? Number(s.clock_size_minimal) : clampNum(s.clock_size, 64, 24, 160)) + 'px');
+    lastTimeText = ''; lastDateText = ''; tickClock();
     var hitokotoFont = Shared.loadFont(s.hitokoto_font);
     if (hitokotoFont[2]) root.setProperty('--hitokoto-font', hitokotoFont[2]);
     else root.removeProperty('--hitokoto-font');

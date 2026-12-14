@@ -18,7 +18,7 @@
     card_animation: 'slideUp', respect_reduced_motion: false,
     wallpaper: '', wallpaper_mobile: '', blur: 0, blur_mobile: '',
     dark_mode: 'auto',
-    title_size: 28, hitokoto_size: 16, hitokoto_color: '', hitokoto_font: '', card_title_size: 15, card_desc_size: 13,
+    title_size: 28, hitokoto_size: 16, hitokoto_color: '', hitokoto_font: '', clock_font: '', clock_jump: true, clock_size_minimal: 0, clock_seconds: true, clock_show_date: true, clock_lunar: true, clock_weekday: true,  card_title_size: 15, card_desc_size: 13,
     allow_submit: false, api_token: ''
   };
   var DEFAULT_SETTINGS = Object.assign({}, FALLBACK_DEFAULTS, Shared.DEFAULT_SETTINGS || {});
@@ -75,6 +75,13 @@
         { key: 'clock_opacity', label: '时钟不透明度', type: 'range', min: 10, max: 100, step: 1, unit: '%' },
         { key: 'clock_shadow', label: '时钟阴影', type: 'switch' },
         { key: 'clock_bold', label: '时钟粗体', type: 'switch' },
+        { key: 'clock_font', label: '时钟字体', type: 'font' },
+        { key: 'clock_jump', label: '数字跳跃', type: 'switch', help: '每秒变化的数字带跳跃动画。' },
+        { key: 'clock_size_minimal', label: '极简模式时钟字号', type: 'range', min: 0, max: 140, step: 1, unit: 'px', help: '0 表示跟随时钟字号。' },
+        { key: 'clock_seconds', label: '显示秒', type: 'switch' },
+        { key: 'clock_show_date', label: '显示日期', type: 'switch' },
+        { key: 'clock_lunar', label: '显示农历', type: 'switch' },
+        { key: 'clock_weekday', label: '显示星期', type: 'switch' },
         { key: 'title_size', label: '站点名称字号', type: 'range', min: 16, max: 48, step: 1, unit: 'px', help: '控制左上角文字 Logo 的大小。' },
         { key: 'hitokoto_custom', label: '自定义一言', type: 'text', placeholder: '留空使用一言接口；填写则固定显示这句', help: '纯文本展示，不跳转。' },
         { key: 'hitokoto_size', label: '一言字号', type: 'range', min: 12, max: 24, step: 1, unit: 'px' },
@@ -828,7 +835,7 @@
         Shared.loadFont(font[0]);
         return '<button type="button" class="font-option' +
           (String(value || '') === font[0] ? ' is-active' : '') +
-          '" data-font-pick="' + esc(font[0]) + '" style="font-family:' +
+          '" data-font-pick="' + esc(font[0]) + '" data-font-key="' + esc(key) + '" style="font-family:' +
           esc(font[2] || 'inherit') + '">' + esc(font[1]) + '</button>';
       }).join('') + '</div>';
     }
@@ -938,7 +945,7 @@
   $('#settingsForm').addEventListener('click', function (e) {
     var fontBtn = e.target.closest('[data-font-pick]');
     if (fontBtn) {
-      setDraft('hitokoto_font', fontBtn.dataset.fontPick);
+      setDraft(fontBtn.dataset.fontKey || 'hitokoto_font', fontBtn.dataset.fontPick);
       buildSettingsForm();
       return;
     }
@@ -1088,6 +1095,7 @@
     var clockScale = mobile ? 0.52 : 0.62;
     var clockSize = Math.round((Number(s.clock_size) || 64) * clockScale);
     var clockColor = s.clock_color || 'var(--accent)';
+    var clockFont = Shared.loadFont(s.clock_font)[2] || 'inherit';
     var clockShadow = s.clock_shadow ? '0 1px 0 rgba(186,230,253,.55),0 2px 0 rgba(125,211,252,.45),0 3px 0 rgba(56,189,248,.4),0 4px 0 rgba(37,99,235,.38),0 6px 0 rgba(30,64,175,.35),0 8px 2px rgba(2,6,23,.4),0 14px 28px rgba(2,6,23,.45),0 24px 60px rgba(56,189,248,.4)' : 'none';
     var hitokoto = s.hitokoto_custom || '山重水复疑无路，柳暗花明又一村。';
 
@@ -1131,7 +1139,7 @@
           '<div class="pv-clock" style="font-size:' + clockSize + 'px;color:' + esc(clockColor) +
             ';opacity:' + ((Number(s.clock_opacity) || 100) / 100) +
             ';font-weight:' + (s.clock_bold ? '700' : '400') +
-            ';text-shadow:' + clockShadow + '">' + clockText() + '</div>' +
+            ';font-family:' + esc(clockFont) + ';text-shadow:' + clockShadow + '">' + clockText() + '</div>' +
           '<div class="pv-date" style="color:' + esc(clockColor) +
             ';opacity:' + ((Number(s.clock_opacity) || 100) / 100) +
             ';font-weight:' + (s.clock_bold ? '600' : '400') +
