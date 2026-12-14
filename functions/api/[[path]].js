@@ -52,6 +52,7 @@ const DEFAULT_SETTINGS = {
   card_desc_size: 13,
   allow_submit: false,
   api_token: '',
+  mobile_overrides: '',
 };
 
 // ---------------------------------------------------------------------------
