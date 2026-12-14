@@ -806,7 +806,7 @@ function normalizeImportData(data) {
     seenKeys.add(key);
     return {
       key,
-      name: cleanString(item.name ?? item.title, 100) || '未命名分类',
+      name: cleanString(item.name ?? item.title ?? item.catelog, 100) || '未命名分类',
       parentKey:
         item.parent_id !== undefined && item.parent_id !== null && String(item.parent_id) !== '0'
           ? String(item.parent_id)
