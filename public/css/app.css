@@ -4,7 +4,7 @@
   --blue-1: #7c7cf4;
   --blue-2: #5a5ae8;
   --blue-3: #4646d6;
-  --gradient: linear-gradient(120deg, #7c7cf4, #5a5ae8 55%, #22d3ee);
+  --gradient: linear-gradient(120deg, hsl(240 92% 74%), hsl(240 88% 64%) 55%, hsl(228 90% 62%));
   --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 12px;
