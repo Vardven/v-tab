@@ -6,9 +6,13 @@
 
 ## 截图
 
-| 首页 | 后台 |
-|---|---|
-| ![首页](docs/home.webp) | ![后台](docs/admin.webp) |
+### 首页
+
+![首页](docs/home.webp)
+
+### 后台
+
+![后台](docs/admin.webp)
 
 ## 目录结构
 
