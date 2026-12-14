@@ -796,16 +796,19 @@
     els.screensaver.classList.toggle('is-bold', !!state.settings.screensaver_bold);
     els.screensaver.classList.toggle('has-shadow', !!state.settings.screensaver_shadow);
     els.screensaver.hidden = false;
+    document.body.classList.add('screensaver-open');
     tickClock();
     if (!document.body.classList.contains('is-preview') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
   }
 
   function closeScreensaver() {
     els.screensaver.hidden = true;
+    document.body.classList.remove('screensaver-open');
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
   document.addEventListener('fullscreenchange', function () {
     if (!document.fullscreenElement) els.screensaver.hidden = true;
+    document.body.classList.remove('screensaver-open');
   });
 
   els.hitokoto.addEventListener('click', openScreensaver);

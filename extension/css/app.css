@@ -1105,3 +1105,5 @@ body:not(.is-loaded) .content-row { visibility: hidden; }
 .hitokoto-bar[hidden] { display: none !important; }
 
 body { font-family: var(--global-font, inherit); }
+
+body.screensaver-open .app, body.screensaver-open .hitokoto-bar { visibility: hidden; }
