@@ -327,6 +327,8 @@
     els.clockBlock.hidden = !s.show_clock;
     els.clockBlock.classList.toggle('is-bold', !!s.clock_bold);
     els.clockBlock.classList.toggle('has-shadow', !!s.clock_shadow);
+    els.screensaver.classList.toggle('is-bold', !!s.screensaver_bold);
+    els.screensaver.classList.toggle('has-shadow', !!s.screensaver_shadow);
 
     els.searchWrap.hidden = !s.search_enabled;
 
