@@ -89,7 +89,7 @@
         { key: 'show_category_count', label: '分类显示书签数量', type: 'switch', help: '如「工作（2）」。' },
         {
           key: 'category_position', label: '分类位置', type: 'select',
-          options: [['top', '顶部'], ['above_search', '搜索框上方'], ['below_search', '搜索框下方'], ['left', '左侧竖排']]
+          options: [['below_search', '搜索框下方'], ['left', '左侧竖排']]
         },
         {
           key: 'category_flow', label: '分类排布', type: 'select',
@@ -1151,7 +1151,7 @@
           '</div>';
       }).join('') + '</div>';
 
-    var position = s.category_position || 'below_search';
+    var position = s.category_position === 'left' ? 'left' : 'below_search';
     var contentHtml = position === 'left'
       ? '<div class="pv-content">' + capsulesHtml('pv-capsules--left') + cardsHtml + '</div>'
       : '<div class="pv-content">' + cardsHtml + '</div>';
@@ -1169,9 +1169,7 @@
           : '') +
         '<div class="pv-inner">' +
           headHtml +
-          (position === 'top' ? capsulesHtml() : '') +
           clockHtml +
-          (position === 'above_search' ? capsulesHtml() : '') +
           searchHtml +
           (position === 'below_search' ? capsulesHtml() : '') +
           contentHtml +

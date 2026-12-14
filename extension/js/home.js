@@ -289,12 +289,8 @@
     }
 
     /* 分类位置与流向 */
-    var position = ['top', 'above_search', 'below_search', 'left'].indexOf(s.category_position) >= 0
-      ? s.category_position : 'below_search';
-    var slotId = {
-      top: 'catSlotTop', above_search: 'catSlotAbove',
-      below_search: 'catSlotBelow', left: 'catSlotLeft'
-    }[position];
+    var position = s.category_position === 'left' ? 'left' : 'below_search';
+    var slotId = position === 'left' ? 'catSlotLeft' : 'catSlotBelow';
     $(slotId).appendChild(categoryNav);
     categoryNav.classList.toggle('flow-multi', s.category_flow === 'multi');
     categoryNav.classList.toggle('flow-single', s.category_flow !== 'multi');
