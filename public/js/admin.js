@@ -1196,22 +1196,9 @@
   }
 
   function replayPreviewAnimation() {
-    var cards = $$('#previewFrame .pv-card');
-    if (!cards.length) return;
-    var anim = state.draft.card_animation || 'slideUp';
-    cards.forEach(function (card, i) {
-      ANIM_NAMES.forEach(function (n) { card.classList.remove('pv-anim-' + n); });
-      card.style.animationDelay = '';
-    });
-    /* 强制重排后再加类，保证动画重新播放 */
-    void $('#previewFrame').offsetWidth;
-    cards.forEach(function (card, i) {
-      var name = anim === 'random'
-        ? ANIM_NAMES[Math.floor(Math.random() * ANIM_NAMES.length)]
-        : (ANIM_NAMES.indexOf(anim) !== -1 ? anim : 'slideUp');
-      card.style.animationDelay = (i * 55) + 'ms';
-      card.classList.add('pv-anim-' + name);
-    });
+    if (previewIframe && previewIframe.contentWindow) {
+      previewIframe.contentWindow.postMessage({ type: 'baja-preview-replay' }, '*');
+    }
   }
 
   $$('[data-preview-mode]').forEach(function (btn) {

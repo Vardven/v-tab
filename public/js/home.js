@@ -1320,6 +1320,8 @@
         renderGrid(false);
         document.body.classList.add('is-loaded');
         loadHitokoto();
+      } else if (msg.type === 'baja-preview-replay') {
+        renderGrid(true);
       } else if (msg.type === 'baja-preview-screensaver') {
         openScreensaver(false);
       } else if (msg.type === 'baja-preview-announce') {
