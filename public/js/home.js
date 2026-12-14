@@ -1163,7 +1163,7 @@
   drawerBtn.type = 'button';
   drawerBtn.className = 'cat-drawer-btn';
   drawerBtn.textContent = '☰ 分类';
-  document.body.appendChild(drawerBtn);
+  document.getElementById('searchWrap').insertAdjacentElement('afterend', drawerBtn);
   var drawerMask = document.createElement('div');
   drawerMask.className = 'cat-drawer-mask';
   document.querySelector('.app').appendChild(drawerMask); /* 与抽屉同层级，避免模糊罩盖住抽屉 */
