@@ -219,6 +219,20 @@
 
   var lastDateText = '';
   var lastTimeText = '';
+  /* 时钟字号按屏幕宽度自适应：太大自动缩到刚好放下，不溢出不换行 */
+  function fitClock() {
+    var el = els.clockTime;
+    if (!el || !el.parentElement) return;
+    el.style.fontSize = '';
+    var avail = el.parentElement.clientWidth;
+    var w = el.scrollWidth;
+    if (w > avail && w > 0) {
+      var cur = parseFloat(getComputedStyle(el).fontSize) || 64;
+      el.style.fontSize = Math.floor(cur * avail / w) + 'px';
+    }
+  }
+  window.addEventListener('resize', fitClock);
+
   function tickClock() {
     var now = new Date();
     var showSec = (state.settings || {}).clock_seconds !== false;
@@ -266,6 +280,7 @@
     root.setProperty('--clock-size-minimal',
       (Number(s.clock_size_minimal) > 0 ? Number(s.clock_size_minimal) : clampNum(s.clock_size, 64, 24, 160)) + 'px');
     lastTimeText = ''; lastDateText = ''; tickClock();
+    fitClock();
     var hitokotoFont = Shared.loadFont(s.hitokoto_font);
     if (hitokotoFont[2]) root.setProperty('--hitokoto-font', hitokotoFont[2]);
     else root.removeProperty('--hitokoto-font');
