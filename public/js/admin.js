@@ -1122,15 +1122,22 @@
         '</div>'
       : '';
 
+    var curEngine = ENGINES.filter(function (e) { return e.id === state.previewEngine; })[0] || ENGINES[0];
     var searchHtml = s.search_enabled
-      ? '<div class="pv-search"><div class="pv-engines">' +
-          ENGINES.map(function (e) {
-            return '<button type="button" class="pv-engine' +
-              (state.previewEngine === e.id ? ' is-active' : '') +
-              '" data-pv-engine="' + esc(e.id) + '" title="' + esc(e.name) + '">' +
-              engineIconHtml(e) + '</button>';
-          }).join('') +
-        '</div><input type="text" placeholder="搜索书签或输入关键词…" aria-label="预览搜索框"></div>'
+      ? '<div class="pv-search">' +
+          '<button type="button" class="pv-engine-btn" data-pv-engine-toggle title="当前：' + esc(curEngine.name) + '（点击切换）">' +
+            engineIconHtml(curEngine) +
+            '<svg class="pv-engine-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+          '</button>' +
+          '<input type="text" placeholder="' + (curEngine.id === 'local' ? '搜索书签标题 / 描述 / 链接…' : '在 ' + esc(curEngine.name) + ' 搜索，回车跳转') + '" aria-label="预览搜索框">' +
+          '<div class="pv-engine-panel" data-pv-engine-panel hidden>' +
+            ENGINES.map(function (e) {
+              return '<button type="button" class="pv-engine-option' +
+                (state.previewEngine === e.id ? ' is-active' : '') +
+                '" data-pv-engine="' + esc(e.id) + '">' + engineIconHtml(e) +
+                '<span>' + esc(e.name) + '</span></button>';
+            }).join('') +
+          '</div></div>'
       : '';
 
     var cardsHtml = '<div class="pv-cards" style="grid-template-columns:repeat(' + cols + ',1fr)">' +
@@ -1221,6 +1228,11 @@
   $('#replayAnimBtn').addEventListener('click', replayPreviewAnimation);
 
   $('#previewFrame').addEventListener('click', function (e) {
+    if (e.target.closest('[data-pv-engine-toggle]')) {
+      var panel = $('[data-pv-engine-panel]', this);
+      if (panel) panel.hidden = !panel.hidden;
+      return;
+    }
     var engineBtn = e.target.closest('[data-pv-engine]');
     if (engineBtn) {
       state.previewEngine = engineBtn.dataset.pvEngine;

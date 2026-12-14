@@ -302,6 +302,7 @@ textarea { resize: vertical; min-height: 64px; }
 .pv-clock { line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .pv-date { margin-top: 4px; font-size: 12.5px; }
 .pv-search {
+  position: relative;
   display: flex; align-items: center; gap: 8px; margin: 14px auto 4px; width: min(430px, 100%);
   background: var(--pv-card); border: 1px solid var(--pv-border); border-radius: 999px;
   padding: 6px 8px 6px 14px; backdrop-filter: blur(8px);
@@ -473,3 +474,25 @@ textarea { resize: vertical; min-height: 64px; }
 .field-row { display: flex; gap: 8px; align-items: center; }
 .field-row input { flex: 1; min-width: 0; }
 .field-row .btn { flex: none; }
+
+.pv-engine-btn {
+  display: inline-flex; align-items: center; gap: 2px; flex: none;
+  border: none; background: transparent; color: var(--pv-muted);
+  cursor: pointer; padding: 4px 2px; font-family: inherit;
+}
+.pv-engine-btn svg { width: 19px; height: 19px; }
+.pv-engine-btn .pv-engine-caret { width: 12px; height: 12px; opacity: .65; }
+.pv-engine-panel {
+  position: absolute; left: 6px; top: calc(100% + 8px); z-index: 30;
+  display: flex; flex-direction: column; min-width: 150px; padding: 5px;
+  border-radius: 14px; background: var(--pv-card); border: 1px solid var(--pv-border);
+  backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0,0,0,.18);
+}
+.pv-engine-option {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+  border: none; border-radius: 9px; background: transparent; color: var(--pv-text);
+  cursor: pointer; font-size: 13.5px; text-align: left; font-family: inherit;
+}
+.pv-engine-option svg { width: 18px; height: 18px; flex: none; }
+.pv-engine-option:hover { background: rgba(127,127,127,.14); }
+.pv-engine-option.is-active { color: var(--accent); font-weight: 700; }
