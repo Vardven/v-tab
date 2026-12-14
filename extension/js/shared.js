@@ -14,7 +14,7 @@
     clock_shadow: true,
     clock_bold: true,
     hitokoto_custom: '',
-    hide_hitokoto: false,
+    hide_hitokoto: false, hitokoto_brackets: true,
     screensaver_shadow: true,
     screensaver_bold: true,
     show_category_count: true,

@@ -10,7 +10,7 @@
     github_url: 'https://github.com/Vardven/v-tab',
     show_clock: true, clock_size: 64, clock_color: '', clock_opacity: 100,
     clock_shadow: true, clock_bold: true,
-    hitokoto_custom: '', hide_hitokoto: false,
+    hitokoto_custom: '', hide_hitokoto: false, hitokoto_brackets: true,
     screensaver_shadow: true, screensaver_bold: true,
     show_category_count: true, category_position: 'below_search',
     category_flow: 'single', remember_category: false,
@@ -96,6 +96,7 @@
         { key: 'hitokoto_color', label: '一言颜色', type: 'color', help: '留空跟随主题色（壁纸主题色）。' },
         { key: 'hitokoto_font', label: '一言字体', type: 'font' },
         { key: 'hide_hitokoto', label: '隐藏一言', type: 'switch' },
+        { key: 'hitokoto_brackets', label: '一言括号', type: 'switch', help: '一言两侧加「 」括号，桌面端与手机端独立控制。' },
         { key: 'screensaver_shadow', label: '屏保阴影', type: 'switch', help: '全屏屏保中时间与一言的阴影。' },
         { key: 'screensaver_bold', label: '屏保粗体', type: 'switch' }
       ]

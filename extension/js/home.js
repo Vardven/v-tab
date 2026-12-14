@@ -329,6 +329,7 @@
     els.clockBlock.classList.toggle('has-shadow', !!s.clock_shadow);
     els.screensaver.classList.toggle('is-bold', !!s.screensaver_bold);
     els.screensaver.classList.toggle('has-shadow', !!s.screensaver_shadow);
+    if (state.hitokotoText) { els.hitokotoText.textContent = s.hitokoto_brackets ? '「 ' + state.hitokotoText + ' 」' : state.hitokotoText; els.screensaverHitokoto.textContent = els.hitokotoText.textContent; }
 
     els.searchWrap.hidden = !s.search_enabled;
 
@@ -742,7 +743,7 @@
   function showHitokoto(text, from) {
     state.hitokotoText = text;
     state.hitokotoFrom = from || '';
-    els.hitokotoText.textContent = text;
+    els.hitokotoText.textContent = state.settings.hitokoto_brackets ? '「 ' + text + ' 」' : text;
     els.hitokotoFrom.textContent = '';
     els.hitokotoFrom.hidden = true; /* 底部一言不显示作者，全屏屏保才显示 */
     els.hitokotoBar.hidden = false;
@@ -790,7 +791,7 @@
 
   function openScreensaver() {
     if (!state.hitokotoText) return;
-    els.screensaverHitokoto.textContent = state.hitokotoText;
+    els.screensaverHitokoto.textContent = state.settings.hitokoto_brackets ? '「 ' + state.hitokotoText + ' 」' : state.hitokotoText;
     els.screensaverFrom.textContent = state.hitokotoFrom;
     els.screensaverFrom.hidden = !state.hitokotoFrom;
     els.screensaver.classList.toggle('is-bold', !!state.settings.screensaver_bold);
