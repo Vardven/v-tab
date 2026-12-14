@@ -315,6 +315,7 @@ async function getSettings(env) {
     settings[row.key] = coerceSetting(row.key, value);
   }
   if (settings.site_name === 'Baja Tab') settings.site_name = 'V Tab';
+  if (settings.github_url === 'https://github.com/Vardven/baja-tab') settings.github_url = 'https://github.com/Vardven/v-tab';
   return settings;
 }
 
