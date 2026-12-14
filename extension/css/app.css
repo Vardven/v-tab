@@ -1008,6 +1008,7 @@ body.minimal .hitokoto-bar { display: none !important; }
   display: inline-block;
   height: 1.08em;
   overflow: hidden;
+  clip-path: inset(-0.2em -0.35em -0.35em -0.35em);
   vertical-align: top;
 }
 .clock-digit-track {
