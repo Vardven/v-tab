@@ -1182,7 +1182,7 @@
           contentHtml +
           hitokotoHtml +
         '</div>' +
-        '<div class="pv-screensaver" data-pv-screensaver hidden>' +
+        "<div class=\"pv-screensaver\" data-pv-screensaver" + (state.previewScreensaver ? '' : ' hidden') + '>' +
           '<div class="pv-screensaver-time" style="font-weight:' + (s.screensaver_bold ? '700' : '400') +
             ';text-shadow:' + (s.screensaver_shadow ? '0 3px 20px rgba(0,0,0,.55)' : 'none') + '">' +
             clockText() + '</div>' +
@@ -1247,11 +1247,13 @@
       return;
     }
     if (e.target.closest('[data-pv-screensaver]')) {
+      state.previewScreensaver = false;
       var saver = $('[data-pv-screensaver]', this);
       if (saver) saver.hidden = true;
       return;
     }
     if (e.target.closest('[data-pv-hitokoto]')) {
+      state.previewScreensaver = true;
       var saver2 = $('[data-pv-screensaver]', this);
       if (saver2) saver2.hidden = false;
     }
@@ -1259,6 +1261,7 @@
 
   /* 屏保预览：工具栏按钮直接打开预览框内的全屏屏保 */
   $('#screensaverPreviewBtn').addEventListener('click', function () {
+    state.previewScreensaver = true;
     var saver = $('[data-pv-screensaver]', $('#previewFrame'));
     if (saver) saver.hidden = false;
   });
