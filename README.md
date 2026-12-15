@@ -162,3 +162,7 @@ npm run check  # node --check 校验后端 JS 语法
 - **欢迎提交 Pull Request**：新功能、Bug 修复、UI 设计改进都可以提 PR，共同完善这个项目。
 
 详见 [LICENSE](LICENSE)。
+
+## ⭐ Star 趋势
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Vardven/v-tab&type=Date)](https://star-history.com/#Vardven/v-tab&Date)
