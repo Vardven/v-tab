@@ -166,3 +166,7 @@ npm run check  # node --check 校验后端 JS 语法
 ## ⭐ Star 趋势
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Vardven/v-tab&type=Date)](https://star-history.com/#Vardven/v-tab&Date)
+
+## 社区
+
+本项目在 [LINUX DO](https://linux.do) 社区推广，认同并感谢 LINUX DO 社区。
