@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>V Tab · 微书签管理后台</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="stylesheet" href="../css/admin.css?v=1798080100">
+<link rel="stylesheet" href="../css/admin.css?v=1798086819">
 </head>
 <body>
 
@@ -175,11 +175,11 @@
 
         <div class="panel transfer-card">
           <h3>导入数据</h3>
-          <p class="muted">选择 JSON 文件后导入。仅支持本站导出格式（<code>categories</code> / <code>bookmarks</code> 数组）。</p>
+          <p class="muted">选择文件后导入。支持本站导出 JSON，也支持 Chrome / Edge 导出的书签 HTML（收藏夹管理器 → 导出收藏夹），文件夹会变成分类。</p>
 
           <label class="file-picker" id="importFilePicker">
-            <input type="file" id="importFile" accept=".json,application/json">
-            <span id="importFileText">📂 选择 JSON 文件…</span>
+            <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html">
+            <span id="importFileText">📂 选择导入文件…</span>
           </label>
           <p class="muted" id="importSummary" hidden></p>
 
@@ -239,7 +239,7 @@
 
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
-<script src="../js/shared.js?v=1798080100"></script>
-<script src="../js/admin.js?v=1798080100"></script>
+<script src="../js/shared.js?v=1798086819"></script>
+<script src="../js/admin.js?v=1798086819"></script>
 </body>
 </html>

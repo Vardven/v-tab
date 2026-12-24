@@ -1174,6 +1174,88 @@
     };
   }
 
+
+  /* Chrome / Edge 书签导出是 Netscape HTML 格式（收藏夹管理器 → 导出收藏夹），
+     文件夹为 <H3>+<DL> 嵌套，书签为 <A HREF>。解析成本站格式再走 /api/import。 */
+  function parseNetscapeBookmarks(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var categories = [];
+    var bookmarks = [];
+    var nextId = 1;
+    function walkDl(dl, parentId) {
+      if (!dl) return;
+      var children = dl.children;
+      for (var i = 0; i < children.length; i++) {
+        var dt = children[i];
+        if (!dt || dt.tagName !== 'DT') continue;
+        var h3 = null, a = null, subDl = null;
+        for (var j = 0; j < dt.children.length; j++) {
+          var el = dt.children[j];
+          if (el.tagName === 'H3') h3 = el;
+          else if (el.tagName === 'A') a = el;
+          else if (el.tagName === 'DL') subDl = el;
+        }
+        if (h3) {
+          var id = nextId++;
+          categories.push({
+            id: id,
+            name: (h3.textContent || '').trim() || '未命名文件夹',
+            parent_id: parentId,
+            sort: categories.length + 1,
+            is_private: 0
+          });
+          walkDl(subDl, id);
+        } else if (a) {
+          var href = a.getAttribute('href') || '';
+          if (!/^https?:\/\//i.test(href)) continue; // 跳过 javascript:/place: 等
+          bookmarks.push({
+            category_id: parentId,
+            title: (a.textContent || '').trim() || href,
+            url: href,
+            description: '',
+            icon: '',
+            sort: bookmarks.length + 1,
+            is_private: 0
+          });
+        }
+      }
+    }
+    walkDl(doc.querySelector('dl'), 0);
+    if (!bookmarks.length && !categories.length) return null;
+    return { categories: categories, bookmarks: bookmarks };
+  }
+
+  /* Chrome / Edge 的 Bookmarks 文件（JSON，roots.bookmark_bar/other/synced 树） */
+  function parseChromeBookmarksJson(data) {
+    if (!data || typeof data !== 'object' || !data.roots) return null;
+    var categories = [];
+    var bookmarks = [];
+    var nextId = 1;
+    function walk(node, parentId) {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'folder') {
+        var id = nextId++;
+        categories.push({
+          id: id, name: String(node.name || '未命名文件夹'),
+          parent_id: parentId, sort: categories.length + 1, is_private: 0
+        });
+        (node.children || []).forEach(function (c) { walk(c, id); });
+      } else if (node.type === 'url' && /^https?:\/\//i.test(node.url || '')) {
+        bookmarks.push({
+          category_id: parentId, title: String(node.name || node.url),
+          url: node.url, description: '', icon: '',
+          sort: bookmarks.length + 1, is_private: 0
+        });
+      }
+    }
+    ['bookmark_bar', 'other', 'synced'].forEach(function (k) {
+      var root = data.roots[k];
+      if (root && root.children) root.children.forEach(function (c) { walk(c, 0); });
+    });
+    if (!bookmarks.length && !categories.length) return null;
+    return { categories: categories, bookmarks: bookmarks };
+  }
+
   function handleImportFile(file) {
     if (!file) return;
     state.importFileName = file.name;
@@ -1181,8 +1263,21 @@
     var reader = new FileReader();
     reader.onload = function () {
       try {
-        var data = JSON.parse(String(reader.result || ''));
+        var text = String(reader.result || '');
+        var data = null;
+        var browserFormat = false;
+        if (/<!DOCTYPE NETSCAPE-Bookmark/i.test(text) || /<DL[\s>]/i.test(text)) {
+          data = parseNetscapeBookmarks(text);
+          browserFormat = !!data;
+        }
+        if (!data) {
+          var parsed = JSON.parse(text);
+          data = parseChromeBookmarksJson(parsed);
+          browserFormat = !!data;
+          if (!data) data = parsed;
+        }
         var summary = summarizeImport(data);
+        if (summary && browserFormat) summary.format = 'Chrome / Edge 书签';
         if (!summary) throw new Error('未识别到分类 / 书签数据');
         state.importData = data;
         var el = $('#importSummary');
@@ -1234,7 +1329,7 @@
           toast('导入成功' + extra, 'ok');
           state.importData = null;
           $('#importFile').value = '';
-          $('#importFileText').textContent = '📂 选择 JSON 文件…';
+          $('#importFileText').textContent = '📂 选择导入文件…';
           $('#importSummary').hidden = true;
           return loadAll();
         })

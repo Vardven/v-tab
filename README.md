@@ -131,7 +131,7 @@ npm run check  # node --check 校验后端 JS 语法
 | `/api/icon?url=` | GET | 否 | 302 跳转到该域名 favicon |
 | `/api/ai-description` | POST | 是 | `{title, url}` 用 Workers AI 生成一句话描述（需绑定 AI，未绑定返回 501） |
 
-导入仅支持本项目导出格式：`{ categories: [{id, name, parent_id, sort, is_private}], bookmarks: [{id, category_id, title, url, description, icon, sort}], settings: {...} }`
+导入支持本项目导出格式，以及 Chrome / Edge 导出的书签 HTML（后台解析文件夹为分类后导入）。本项目格式：`{ categories: [{id, name, parent_id, sort, is_private}], bookmarks: [{id, category_id, title, url, description, icon, sort}], settings: {...} }`
 
 `mode: "replace"` 先清空现有分类 / 书签 / 待审投稿再写入；`mode: "merge"` 合并导入，同名同父分类复用、同分类同网址书签跳过。导出文件不包含 `api_token`，导入也不会改动它，恢复备份后需在后台重新填写。
 
