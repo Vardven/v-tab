@@ -161,6 +161,7 @@
     categories: [],
     bookmarks: [],
     pending: [],
+    history: [],
     settings: Object.assign({}, DEFAULT_SETTINGS),
     draft: Object.assign({}, DEFAULT_SETTINGS),
     page: 'bookmarks',
@@ -1260,13 +1261,46 @@
   }
 
   function loadPending(silent) {
-    return api('/api/pending').then(function (data) {
+    var pendingReq = api('/api/pending').then(function (data) {
       state.pending = normalizeList(data, 'pending');
       renderPending();
       renderNavCounts();
     }).catch(function (err) {
       if (!silent) toast('待审列表加载失败：' + err.message, 'error');
     });
+    var historyReq = api('/api/pending/history').then(function (data) {
+      state.history = normalizeList(data, 'history');
+      renderHistory();
+    }).catch(function () { /* 旧版后端无此接口时静默 */ });
+    return Promise.all([pendingReq, historyReq]);
+  }
+
+  function renderHistory() {
+    var empty = $('#historyEmpty');
+    if (!empty) return;
+    empty.hidden = state.history.length > 0;
+    $('#historyList').innerHTML = state.history.map(function (h) {
+      var submitted = h.submitted_at ? String(h.submitted_at).replace('T', ' ').slice(0, 16) : '';
+      var reviewed = h.reviewed_at ? String(h.reviewed_at).replace('T', ' ').slice(0, 16) : '';
+      var statusBadge = h.status === 'approved'
+        ? '<span class="badge">已通过</span>'
+        : '<span class="badge">已拒绝</span>';
+      return '<div class="list-row" data-history-id="' + esc(h.id) + '">' +
+        iconHtml('', h.title) +
+        '<div class="row-main">' +
+          '<div class="row-title"><a href="' + esc(h.url) + '" target="_blank" rel="noopener noreferrer">' +
+            esc(h.title || h.url) + '</a>' + statusBadge +
+            (h.category_id ? '<span class="badge">' + esc(categoryName(h.category_id)) + '</span>' : '') +
+          '</div>' +
+          '<div class="row-sub">' + esc(h.url) +
+            (h.description ? ' · ' + esc(h.description) : '') +
+            (submitted ? ' · 投稿 ' + esc(submitted) : '') +
+            (reviewed ? ' · 审核 ' + esc(reviewed) : '') + '</div>' +
+        '</div>' +
+        '<div class="row-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-history-del="1">删除记录</button>' +
+        '</div></div>';
+    }).join('');
   }
 
   function renderPending() {
@@ -1309,6 +1343,7 @@
           renderPending();
           renderNavCounts();
           toast(act === 'approve' ? '投稿已通过，已加入书签' : '投稿已拒绝', 'ok');
+          loadPending(true);
           if (act === 'approve') loadAll();
         })
         .catch(function (err) {
@@ -1324,6 +1359,28 @@
       run();
     }
   });
+
+  var historyListEl = $('#historyList');
+  if (historyListEl) {
+    historyListEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-history-del]');
+      if (!btn || btn.disabled) return;
+      var row = e.target.closest('.list-row');
+      var id = row && row.dataset.historyId;
+      if (!id) return;
+      btn.disabled = true;
+      api('/api/pending/history/' + encodeURIComponent(id), { method: 'DELETE' })
+        .then(function () {
+          state.history = state.history.filter(function (x) { return String(x.id) !== String(id); });
+          renderHistory();
+          toast('记录已删除', 'ok');
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          toast('删除失败：' + err.message, 'error');
+        });
+    });
+  }
 
   /* ---------- 启动 ---------- */
   boot();

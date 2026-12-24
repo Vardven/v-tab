@@ -39,3 +39,17 @@ CREATE TABLE IF NOT EXISTS pending (
 CREATE INDEX IF NOT EXISTS idx_categories_parent ON categories (parent_id, sort, id);
 CREATE INDEX IF NOT EXISTS idx_bookmarks_category ON bookmarks (category_id, sort, id);
 CREATE INDEX IF NOT EXISTS idx_pending_created ON pending (created_at, id);
+
+CREATE TABLE IF NOT EXISTS submission_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  category_id INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,                  -- approved / rejected
+  bookmark_id INTEGER,                   -- 通过后生成的书签 id
+  submitted_at TEXT,
+  reviewed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_submission_history_reviewed ON submission_history (reviewed_at DESC, id DESC);

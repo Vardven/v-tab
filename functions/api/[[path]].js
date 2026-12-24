@@ -219,6 +219,18 @@ const TABLE_STATEMENTS = [
   'CREATE INDEX IF NOT EXISTS idx_categories_parent ON categories (parent_id, sort, id)',
   'CREATE INDEX IF NOT EXISTS idx_bookmarks_category ON bookmarks (category_id, sort, id)',
   'CREATE INDEX IF NOT EXISTS idx_pending_created ON pending (created_at, id)',
+  `CREATE TABLE IF NOT EXISTS submission_history (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     title TEXT NOT NULL,
+     url TEXT NOT NULL,
+     description TEXT NOT NULL DEFAULT '',
+     category_id INTEGER NOT NULL DEFAULT 0,
+     status TEXT NOT NULL,
+     bookmark_id INTEGER,
+     submitted_at TEXT,
+     reviewed_at TEXT NOT NULL DEFAULT (datetime('now'))
+   )`,
+  'CREATE INDEX IF NOT EXISTS idx_submission_history_reviewed ON submission_history (reviewed_at DESC, id DESC)',
 ];
 
 const SEED_CATEGORIES = [
@@ -1039,6 +1051,34 @@ async function handleListPending(env) {
   return json({ ok: true, pending, items: pending });
 }
 
+async function recordSubmissionHistory(env, item, status, bookmarkId) {
+  await env.DB.prepare(
+    `INSERT INTO submission_history
+       (title, url, description, category_id, status, bookmark_id, submitted_at, reviewed_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(item.title, item.url, item.description || '', item.category_id || 0,
+    status, bookmarkId || null, item.created_at || null, new Date().toISOString()).run();
+  // 历史记录只保留最近 500 条，避免无限增长
+  await env.DB.prepare(
+    `DELETE FROM submission_history WHERE id NOT IN
+       (SELECT id FROM submission_history ORDER BY reviewed_at DESC, id DESC LIMIT 500)`,
+  ).run();
+}
+
+async function handleListSubmissionHistory(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, title, url, description, category_id, status, bookmark_id, submitted_at, reviewed_at
+     FROM submission_history ORDER BY reviewed_at DESC, id DESC LIMIT 500`,
+  ).all();
+  const history = results || [];
+  return json({ ok: true, history, items: history });
+}
+
+async function handleDeleteSubmissionHistory(env, id) {
+  await env.DB.prepare('DELETE FROM submission_history WHERE id = ?').bind(id).run();
+  return json({ ok: true, deleted: id });
+}
+
 async function handlePendingAction(request, env, id, action) {
   const item = await env.DB.prepare(
     'SELECT id, title, url, description, category_id, created_at FROM pending WHERE id = ?',
@@ -1046,6 +1086,7 @@ async function handlePendingAction(request, env, id, action) {
   if (!item) return fail(404, '待审投稿不存在');
 
   if (action === 'reject') {
+    await recordSubmissionHistory(env, item, 'rejected', null);
     await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
     return json({ ok: true, rejected: id });
   }
@@ -1068,6 +1109,10 @@ async function handlePendingAction(request, env, id, action) {
     `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, is_private, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, now).run();
+  await recordSubmissionHistory(env,
+    { title: value.title, url: value.url, description: value.description,
+      category_id: value.category_id, created_at: item.created_at },
+    'approved', inserted.meta.last_row_id);
   await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
   const bookmark = { id: inserted.meta.last_row_id, ...value, created_at: now };
   return json({ ok: true, approved: id, ...bookmark, bookmark }, 201);
@@ -1240,6 +1285,10 @@ export async function onRequest(context) {
     if (head === 'import' && method === 'POST') return handleImport(request, env);
 
     if (head === 'pending') {
+      if (method === 'GET' && second === 'history') return handleListSubmissionHistory(env);
+      if (method === 'DELETE' && second === 'history' && third) {
+        return handleDeleteSubmissionHistory(env, toInt(third, 0));
+      }
       if (method === 'GET' && !second) return handleListPending(env);
       const id = second ? toInt(second, 0) : 0;
       if (method === 'POST' && id && (third === 'approve' || third === 'reject')) {
