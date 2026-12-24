@@ -2,7 +2,7 @@
 
 自托管书签导航站，跑在 Cloudflare Pages 上：静态前端 + Pages Functions 后端 + D1 数据库 + KV。原生 JS、无构建步骤，代码全部原创。
 
-功能概览：分类（支持子分类与私密分类）/ 书签管理、首页时钟与一言、全屏屏保、前端壁纸库（免登录换壁纸、遮罩 / 模糊、主题色跟随壁纸）、极简模式（点时钟只留时间与搜索框）、深色模式、站外搜索、访客投稿（可开关）、导入 / 导出（兼容 iori-nav 导出格式）、配套浏览器扩展（新标签页与网站共用数据）、Workers AI 一键生成书签描述（可选绑定）。
+功能概览：分类（支持子分类与私密分类）/ 书签管理、首页时钟与一言、全屏屏保、前端壁纸库（免登录换壁纸、遮罩 / 模糊、主题色跟随壁纸）、极简模式（点时钟只留时间与搜索框）、深色模式、站外搜索、访客投稿（可开关）、导入 / 导出、配套浏览器扩展（新标签页与网站共用数据）、Workers AI 一键生成书签描述（可选绑定）。
 
 ## 截图
 
@@ -131,10 +131,7 @@ npm run check  # node --check 校验后端 JS 语法
 | `/api/icon?url=` | GET | 否 | 302 跳转到该域名 favicon |
 | `/api/ai-description` | POST | 是 | `{title, url}` 用 Workers AI 生成一句话描述（需绑定 AI，未绑定返回 501） |
 
-导入兼容两种格式：
-
-- 本项目导出格式：`{ categories: [{id, name, parent_id, sort, is_private}], bookmarks: [{id, category_id, title, url, description, icon, sort}], settings: {...} }`
-- iori-nav 导出格式：`{ category: [{id, name, parent_id, is_private}], sites: [{name, url, description, logo, catelog_id}] }`（字段自动映射：`name→title`、`logo→icon`、`catelog_id→category_id`）
+导入仅支持本项目导出格式：`{ categories: [{id, name, parent_id, sort, is_private}], bookmarks: [{id, category_id, title, url, description, icon, sort}], settings: {...} }`
 
 `mode: "replace"` 先清空现有分类 / 书签 / 待审投稿再写入；`mode: "merge"` 合并导入，同名同父分类复用、同分类同网址书签跳过。导出文件不包含 `api_token`，导入也不会改动它，恢复备份后需在后台重新填写。
 

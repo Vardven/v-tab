@@ -1162,11 +1162,10 @@
 
   function summarizeImport(data) {
     if (!data || typeof data !== 'object') return null;
-    var cats = data.categories || data.category || [];
-    var marks = data.bookmarks || data.sites || [];
+    var cats = data.categories || [];
+    var marks = data.bookmarks || [];
     if (!Array.isArray(cats) && !Array.isArray(marks)) return null;
-    var format = (data.sites || data.category) && !data.bookmarks && !data.categories
-      ? 'iori-nav 格式' : '本站格式';
+    var format = '本站格式';
     return {
       format: format,
       categories: Array.isArray(cats) ? cats.length : 0,

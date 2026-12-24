@@ -669,9 +669,7 @@ async function handleDeleteCategory(request, env, id) {
 async function validateBookmarkInput(env, input, existing) {
   const title = input.title !== undefined
     ? cleanString(input.title, 300)
-    : input.name !== undefined
-      ? cleanString(input.name, 300)
-      : existing?.title || '';
+    : existing?.title || '';
   if (!title) return { error: '书签标题不能为空' };
 
   const rawUrl = input.url !== undefined ? input.url : existing?.url || '';
@@ -680,9 +678,7 @@ async function validateBookmarkInput(env, input, existing) {
 
   const categoryId = input.category_id !== undefined
     ? toInt(input.category_id, 0)
-    : input.catelog_id !== undefined
-      ? toInt(input.catelog_id, 0)
-      : existing?.category_id || 0;
+    : existing?.category_id || 0;
   if (categoryId < 0) return { error: 'category_id 不合法' };
   if (categoryId !== 0) {
     const categories = await getCategories(env);
@@ -692,7 +688,7 @@ async function validateBookmarkInput(env, input, existing) {
   const description = input.description !== undefined
     ? cleanString(input.description, 2000)
     : existing?.description || '';
-  const iconRaw = input.icon !== undefined ? input.icon : input.logo !== undefined ? input.logo : existing?.icon || '';
+  const iconRaw = input.icon !== undefined ? input.icon : existing?.icon || '';
   const icon = cleanString(iconRaw, 4000);
   if (icon && !/^(https?:\/\/|data:image\/|\/)/i.test(icon)) {
     return { error: '图标地址不合法' };
@@ -806,11 +802,9 @@ async function handleExport(request, env) {
 }
 
 // --- 导入 ------------------------------------------------------------------
-// 兼容两种格式：
-//   本项目：{ categories:[{id,name,parent_id,sort,is_private}],
-//             bookmarks:[{id,category_id,title,url,description,icon,sort}], settings:{...} }
-//   iori-nav：{ category:[{id,name,parent_id,is_private}],
-//               sites:[{name,url,description,logo,catelog_id}] }
+// 仅支持本项目导出格式：
+//   { categories:[{id,name,parent_id,sort,is_private}],
+//     bookmarks:[{id,category_id,title,url,description,icon,sort}], settings:{...} }
 // mode=replace 先清空分类/书签/待审投稿再写入；mode=merge 合并（同名同父分类复用、
 // 同分类同网址书签跳过）。两种模式都重映射 id，父子与归属关系按映射修正。
 
@@ -818,8 +812,8 @@ function normalizeImportData(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return { error: '导入数据必须是 JSON 对象' };
   }
-  const rawCategories = data.categories ?? data.category ?? data.catelog ?? data.catalogs ?? [];
-  const rawBookmarks = data.bookmarks ?? data.sites ?? data.links ?? [];
+  const rawCategories = data.categories ?? [];
+  const rawBookmarks = data.bookmarks ?? [];
   if (!Array.isArray(rawCategories) || !Array.isArray(rawBookmarks)) {
     return { error: '导入数据中的分类/书签必须是数组' };
   }
@@ -832,12 +826,12 @@ function normalizeImportData(data) {
     seenKeys.add(key);
     return {
       key,
-      name: cleanString(item.name ?? item.title ?? item.catelog, 100) || '未命名分类',
+      name: cleanString(item.name, 100) || '未命名分类',
       parentKey:
         item.parent_id !== undefined && item.parent_id !== null && String(item.parent_id) !== '0'
           ? String(item.parent_id)
           : null,
-      is_private: toBoolInt(item.is_private ?? item.private),
+      is_private: toBoolInt(item.is_private),
       sort: item.sort !== undefined ? toInt(item.sort, index + 1) : index + 1,
     };
   });
@@ -846,13 +840,13 @@ function normalizeImportData(data) {
   const bookmarks = [];
   rawBookmarks.forEach((raw, index) => {
     const item = raw && typeof raw === 'object' ? raw : {};
-    const url = normalizeUrl(item.url ?? item.link ?? item.href);
+    const url = normalizeUrl(item.url);
     if (!url) {
       skipped += 1;
       return;
     }
-    const categoryRef = item.category_id ?? item.catelog_id ?? item.catalog_id ?? item.cat_id;
-    let title = cleanString(item.title ?? item.name, 300);
+    const categoryRef = item.category_id;
+    let title = cleanString(item.title, 300);
     if (!title) {
       try {
         title = new URL(url).hostname;
@@ -860,11 +854,11 @@ function normalizeImportData(data) {
         title = url;
       }
     }
-    const icon = cleanString(item.icon ?? item.logo, 4000);
+    const icon = cleanString(item.icon, 4000);
     bookmarks.push({
       title,
       url,
-      description: cleanString(item.description ?? item.desc, 2000),
+      description: cleanString(item.description, 2000),
       icon: /^(https?:\/\/|data:image\/|\/)/i.test(icon) ? icon : '',
       categoryKey:
         categoryRef !== undefined && categoryRef !== null && String(categoryRef) !== '0'
