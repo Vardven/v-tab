@@ -123,6 +123,21 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* 只允许 http/https（含协议相对地址），挡掉 javascript:/data: 等可执行协议。 */
+  function safeHttpUrl(value) {
+    var s = String(value == null ? '' : value).trim();
+    return /^(https?:\/\/|\/\/)/i.test(s) ? s : '';
+  }
+
+  /* 图片地址：允许 http/https、协议相对、站内根路径，以及常见位图 data URL（拒绝 SVG data URL）。 */
+  function safeImageUrl(value) {
+    var s = String(value == null ? '' : value).trim();
+    if (/^(https?:\/\/|\/\/)/i.test(s)) return s;
+    if (/^\/[^/\\]/i.test(s)) return s;
+    if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(s)) return s;
+    return '';
+  }
+
   /* 统一请求封装：JSON 收发，非 2xx 抛出带服务端 error 文案的 Error。 */
   function api(path, options) {
     var opts = options || {};
@@ -176,6 +191,8 @@
     fontById: fontById,
     loadFont: loadFont,
     esc: esc,
+    safeHttpUrl: safeHttpUrl,
+    safeImageUrl: safeImageUrl,
     api: api
   };
 })();

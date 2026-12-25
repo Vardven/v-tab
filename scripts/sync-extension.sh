@@ -5,10 +5,12 @@ cd "$(dirname "$0")/.."
 cp public/css/app.css extension/css/app.css
 cp public/js/shared.js extension/js/shared.js
 cp public/js/home.js extension/js/home.js
+cp public/favicon.png extension/icon.png
 sed -e 's|/css/app.css|css/app.css|' \
     -e 's|/js/shared.js|js/shared.js|' \
     -e 's|/js/home.js|js/home.js|' \
     -e 's|<script src="js/shared.js|<script src="config.js"></script><script src="js/shared.js|' \
-    -e 's|href="/admin/"|href="#" id="adminBtnExt"|' \
+    -e 's|<a class="icon-btn" id="adminBtn" href="/admin/"|<a class="icon-btn" id="adminBtnExt" href="#"|' \
+    -e 's|<a class="setup-banner-link" id="setupBannerLink" href="/admin/"|<a class="setup-banner-link" id="setupBannerLink" href="#"|' \
     public/index.html > extension/newtab.html
 echo "extension synced"

@@ -171,7 +171,14 @@ function parseCookies(request) {
   for (const part of header.split(';')) {
     const eq = part.indexOf('=');
     if (eq === -1) continue;
-    cookies[part.slice(0, eq).trim()] = decodeURIComponent(part.slice(eq + 1).trim());
+    const rawValue = part.slice(eq + 1).trim();
+    let value = rawValue;
+    try {
+      value = decodeURIComponent(rawValue);
+    } catch {
+      // 非法百分号编码时保留原值，避免整站接口 500
+    }
+    cookies[part.slice(0, eq).trim()] = value;
   }
   return cookies;
 }
@@ -231,6 +238,10 @@ const TABLE_STATEMENTS = [
      reviewed_at TEXT NOT NULL DEFAULT (datetime('now'))
    )`,
   'CREATE INDEX IF NOT EXISTS idx_submission_history_reviewed ON submission_history (reviewed_at DESC, id DESC)',
+  `CREATE TABLE IF NOT EXISTS admin_setup (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     created_at TEXT NOT NULL
+   )`,
 ];
 
 const SEED_CATEGORIES = [
@@ -366,7 +377,29 @@ async function getPasswordRecord(env) {
   return null;
 }
 
-async function hashPassword(salt, password) {
+const PBKDF2_ITERATIONS = 100000;
+
+async function pbkdf2Hex(salt, password, iterations) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations, hash: 'SHA-256' },
+    key,
+    256,
+  );
+  return toHex(new Uint8Array(bits));
+}
+
+// 兼容旧记录：algo 为 PBKDF2-SHA256 走多轮派生，否则沿用旧的单轮 SHA-256。
+async function hashPassword(salt, password, record) {
+  if (record && record.algo === 'PBKDF2-SHA256') {
+    return pbkdf2Hex(salt, password, record.iterations || PBKDF2_ITERATIONS);
+  }
   return sha256Hex(`${salt}:${password}`);
 }
 
@@ -542,14 +575,30 @@ async function handleSetup(request, env) {
     return fail(409, '管理员密码已设置，不能重复初始化', { needsSetup: false });
   }
 
+  // 用 D1 主键唯一约束抢占初始化资格，避免并发 setup 互相覆盖。
+  const claim = await env.DB.prepare(
+    'INSERT OR IGNORE INTO admin_setup (id, created_at) VALUES (1, ?)',
+  ).bind(new Date().toISOString()).run();
+  if (!claim.meta || claim.meta.changes !== 1) {
+    return fail(409, '管理员密码已设置或正在初始化', { needsSetup: false });
+  }
+
   const salt = toHex(randomBytes(16));
+  const iterations = PBKDF2_ITERATIONS;
   const record = {
-    algo: 'SHA-256',
+    algo: 'PBKDF2-SHA256',
+    iterations,
     salt,
-    hash: await hashPassword(salt, password),
+    hash: await hashPassword(salt, password, { algo: 'PBKDF2-SHA256', iterations }),
     created_at: new Date().toISOString(),
   };
-  await env.KV.put(PASSWORD_KV_KEY, JSON.stringify(record));
+  try {
+    await env.KV.put(PASSWORD_KV_KEY, JSON.stringify(record));
+  } catch (e) {
+    // 写密码失败则释放初始化标记，允许重试
+    await env.DB.prepare('DELETE FROM admin_setup WHERE id = 1').run().catch(() => {});
+    throw e;
+  }
 
   const sessionId = await createSession(env);
   return json(
@@ -566,8 +615,34 @@ async function handleLogin(request, env) {
   if (!record) return fail(409, '管理员密码尚未设置，请先完成首次设置', { needsSetup: true });
   if (!password) return fail(400, '请输入密码');
 
-  const hash = await hashPassword(record.salt, password);
-  if (!timingSafeEqual(hash, record.hash)) return fail(401, '密码不正确');
+  // 简单的登录失败限流：同一 IP 15 分钟内最多失败 10 次
+  const ip = (request.headers.get('cf-connecting-ip')
+    || (request.headers.get('x-forwarded-for') || '').split(',')[0]
+    || 'unknown').trim();
+  const failKey = `login_fail:${ip}`;
+  const failCount = Number(await env.KV.get(failKey)) || 0;
+  if (failCount >= 10) return fail(429, '尝试次数过多，请 15 分钟后再试');
+
+  const hash = await hashPassword(record.salt, password, record);
+  if (!timingSafeEqual(hash, record.hash)) {
+    await env.KV.put(failKey, String(failCount + 1), { expirationTtl: 900 });
+    return fail(401, '密码不正确');
+  }
+  await env.KV.delete(failKey);
+
+  // 旧记录登录成功后升级为 PBKDF2
+  if (record.algo !== 'PBKDF2-SHA256') {
+    const salt = toHex(randomBytes(16));
+    const iterations = PBKDF2_ITERATIONS;
+    const upgraded = {
+      algo: 'PBKDF2-SHA256',
+      iterations,
+      salt,
+      hash: await hashPassword(salt, password, { algo: 'PBKDF2-SHA256', iterations }),
+      created_at: record.created_at || new Date().toISOString(),
+    };
+    await env.KV.put(PASSWORD_KV_KEY, JSON.stringify(upgraded));
+  }
 
   const sessionId = await createSession(env);
   return json(
@@ -690,7 +765,7 @@ async function validateBookmarkInput(env, input, existing) {
     : existing?.description || '';
   const iconRaw = input.icon !== undefined ? input.icon : existing?.icon || '';
   const icon = cleanString(iconRaw, 4000);
-  if (icon && !/^(https?:\/\/|data:image\/|\/)/i.test(icon)) {
+  if (icon && !/^(https?:\/\/|data:image\/(png|jpe?g|gif|webp|avif);base64,|\/)/i.test(icon)) {
     return { error: '图标地址不合法' };
   }
 
@@ -785,7 +860,7 @@ async function handleExport(request, env) {
     exported_at: new Date().toISOString(),
     categories: categories.filter((c) => !hidden.has(c.id)),
     bookmarks: bookmarks
-      .filter((b) => !hidden.has(b.category_id))
+      .filter((b) => !hidden.has(b.category_id) && (includePrivate || !b.is_private))
       .map((b) => ({
         id: b.id,
         category_id: b.category_id,
@@ -859,13 +934,13 @@ function normalizeImportData(data) {
       title,
       url,
       description: cleanString(item.description, 2000),
-      icon: /^(https?:\/\/|data:image\/|\/)/i.test(icon) ? icon : '',
+      icon: /^(https?:\/\/|data:image\/(png|jpe?g|gif|webp|avif);base64,|\/)/i.test(icon) ? icon : '',
       categoryKey:
         categoryRef !== undefined && categoryRef !== null && String(categoryRef) !== '0'
           ? String(categoryRef)
           : null,
       sort: item.sort !== undefined ? toInt(item.sort, index + 1) : index + 1,
-      is_private: item.is_private ? 1 : 0,
+      is_private: toBoolInt(item.is_private),
     });
   });
 
@@ -906,6 +981,7 @@ async function handleImport(request, env) {
       env.DB.prepare('DELETE FROM bookmarks'),
       env.DB.prepare('DELETE FROM categories'),
       env.DB.prepare('DELETE FROM pending'),
+      env.DB.prepare('DELETE FROM submission_history'),
     );
   }
 
@@ -1030,9 +1106,17 @@ async function handleSubmit(request, env, settings) {
   const duplicate = await env.DB.prepare('SELECT id FROM pending WHERE url = ?').bind(url).first();
   if (duplicate) return json({ ok: true, id: duplicate.id, duplicate: true });
 
+  // INSERT ... WHERE NOT EXISTS 由单条 SQL 原子判重，避免并发投稿写入重复记录。
   const result = await env.DB.prepare(
-    'INSERT INTO pending (title, url, description, category_id, created_at) VALUES (?, ?, ?, ?, ?)',
-  ).bind(title, url, description, categoryId, new Date().toISOString()).run();
+    `INSERT INTO pending (title, url, description, category_id, created_at)
+     SELECT ?, ?, ?, ?, ?
+     WHERE NOT EXISTS (SELECT 1 FROM pending WHERE url = ?)`,
+  ).bind(title, url, description, categoryId, new Date().toISOString(), url).run();
+  if (!result.meta || result.meta.changes === 0) {
+    const existing = await env.DB.prepare('SELECT id FROM pending WHERE url = ?').bind(url).first();
+    if (existing) return json({ ok: true, id: existing.id, duplicate: true });
+    return fail(409, '投稿冲突，请重试');
+  }
   return json({ ok: true, id: result.meta.last_row_id }, 201);
 }
 
@@ -1052,11 +1136,11 @@ async function recordSubmissionHistory(env, item, status, bookmarkId) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(item.title, item.url, item.description || '', item.category_id || 0,
     status, bookmarkId || null, item.created_at || null, new Date().toISOString()).run();
-  // 历史记录只保留最近 500 条，避免无限增长
+  // 历史记录只保留最近 500 条，避免无限增长（清理失败不影响主流程）
   await env.DB.prepare(
     `DELETE FROM submission_history WHERE id NOT IN
        (SELECT id FROM submission_history ORDER BY reviewed_at DESC, id DESC LIMIT 500)`,
-  ).run();
+  ).run().catch(() => {});
 }
 
 async function handleListSubmissionHistory(env) {
@@ -1080,8 +1164,18 @@ async function handlePendingAction(request, env, id, action) {
   if (!item) return fail(404, '待审投稿不存在');
 
   if (action === 'reject') {
-    await recordSubmissionHistory(env, item, 'rejected', null);
-    await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
+    // 先删待审记录并检查影响行数，保证并发下只有一次请求生效。
+    const deleted = await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
+    if (!deleted.meta || deleted.meta.changes !== 1) return fail(404, '待审投稿不存在或已处理');
+    try {
+      await recordSubmissionHistory(env, item, 'rejected', null);
+    } catch (e) {
+      // 写历史失败时恢复待审记录
+      await env.DB.prepare(
+        'INSERT OR IGNORE INTO pending (id, title, url, description, category_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      ).bind(item.id, item.title, item.url, item.description, item.category_id, item.created_at).run().catch(() => {});
+      throw e;
+    }
     return json({ ok: true, rejected: id });
   }
 
@@ -1098,16 +1192,31 @@ async function handlePendingAction(request, env, id, action) {
   const { value, error } = await validateBookmarkInput(env, merged, null);
   if (error) return fail(400, error);
 
+  // 先抢占式删除待审记录，避免并发审核重复生成书签和历史。
+  const deleted = await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
+  if (!deleted.meta || deleted.meta.changes !== 1) return fail(404, '待审投稿不存在或已处理');
+
   const now = new Date().toISOString();
-  const inserted = await env.DB.prepare(
-    `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, is_private, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, now).run();
-  await recordSubmissionHistory(env,
-    { title: value.title, url: value.url, description: value.description,
-      category_id: value.category_id, created_at: item.created_at },
-    'approved', inserted.meta.last_row_id);
-  await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(id).run();
+  let inserted;
+  try {
+    inserted = await env.DB.prepare(
+      `INSERT INTO bookmarks (category_id, title, url, description, icon, sort, is_private, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(value.category_id, value.title, value.url, value.description, value.icon, value.sort, value.is_private, now).run();
+    await recordSubmissionHistory(env,
+      { title: value.title, url: value.url, description: value.description,
+        category_id: value.category_id, created_at: item.created_at },
+      'approved', inserted.meta.last_row_id);
+  } catch (e) {
+    // 写入失败时回滚已插入的书签，并把投稿放回待审，避免丢失或重复
+    if (inserted && inserted.meta && inserted.meta.last_row_id) {
+      await env.DB.prepare('DELETE FROM bookmarks WHERE id = ?').bind(inserted.meta.last_row_id).run().catch(() => {});
+    }
+    await env.DB.prepare(
+      'INSERT OR IGNORE INTO pending (id, title, url, description, category_id, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    ).bind(item.id, item.title, item.url, item.description, item.category_id, item.created_at).run().catch(() => {});
+    throw e;
+  }
   const bookmark = { id: inserted.meta.last_row_id, ...value, created_at: now };
   return json({ ok: true, approved: id, ...bookmark, bookmark }, 201);
 }
@@ -1118,6 +1227,78 @@ async function handlePendingAction(request, env, id, action) {
 
 /* AI 生成书签描述：抓页面标题/meta 作依据，Workers AI 生成一句话中文介绍。
    需在 Pages 项目绑定 Workers AI（绑定名 AI）；未绑定返回明确提示。 */
+// 判断主机名是否指向内网/环回/元数据等不应由服务端访问的地址。
+function isBlockedHost(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (host === 'localhost' || host.endsWith('.localhost')
+    || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  if (host === 'metadata.google.internal') return true;
+  if (host.includes(':')) {
+    return host === '::' || host === '::1'
+      || host.startsWith('fc') || host.startsWith('fd')
+      || host.startsWith('fe80') || host.startsWith('::ffff:');
+  }
+  const m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  return a === 0 || a === 10 || a === 127
+    || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31)
+    || (a === 192 && b === 168)
+    || (a === 100 && b >= 64 && b <= 127)
+    || a >= 224;
+}
+
+// 逐跳校验并限制响应大小的页面抓取，防止 SSRF 与超大响应占满内存。
+async function fetchPageText(url, maxBytes = 60000) {
+  let current = url;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const parsed = new URL(current);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || isBlockedHost(parsed.hostname)) {
+      throw new Error('blocked url');
+    }
+    const res = await fetch(current, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BajaTab/1.0)' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location');
+      if (!location) throw new Error('bad redirect');
+      if (res.body) {
+        try { await res.body.cancel(); } catch { /* 忽略 */ }
+      }
+      current = new URL(location, current).toString();
+      continue;
+    }
+    if (!res.ok || !res.body) return '';
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (total < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const slice = value.length > maxBytes - total ? value.subarray(0, maxBytes - total) : value;
+      chunks.push(slice);
+      total += slice.length;
+      if (total >= maxBytes) {
+        try { await reader.cancel(); } catch { /* 忽略 */ }
+        break;
+      }
+    }
+    const buf = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      buf.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return new TextDecoder().decode(buf);
+  }
+  throw new Error('too many redirects');
+}
+
 async function handleAiDescription(request, env) {
   if (!env.AI) {
     return fail(501, '未绑定 Workers AI：到 Cloudflare Pages 项目 Settings → Functions → Bindings 添加 Workers AI 绑定（变量名 AI）后重新部署');
@@ -1131,18 +1312,13 @@ async function handleAiDescription(request, env) {
   let pageDesc = '';
   if (url) {
     try {
-      const res = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BajaTab/1.0)' },
-        redirect: 'follow',
-        signal: AbortSignal.timeout(6000),
-      });
-      const html = (await res.text()).slice(0, 60000);
+      const html = await fetchPageText(url, 60000);
       const t = html.match(/<title[^>]*>([^<]{1,200})<\/title>/i);
       if (t) pageTitle = t[1].trim();
       const m = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']{1,300})["']/i)
         || html.match(/<meta[^>]+content=["']([^"']{1,300})["'][^>]+name=["']description["']/i);
       if (m) pageDesc = m[1].trim();
-    } catch (e) { /* 抓不到页面就只凭标题和域名生成 */ }
+    } catch (e) { /* 抓不到页面或地址被拦截时只凭标题和域名生成 */ }
   }
 
   const prompt = '为一个书签导航站写一句话中文描述，20-40字，只输出描述本身，不要引号、不要解释。\n'

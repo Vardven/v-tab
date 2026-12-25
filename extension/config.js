@@ -9,8 +9,10 @@
       localStorage.getItem('baja_api_token') !== token;
     localStorage.setItem('baja_api_base', base);
     localStorage.setItem('baja_api_token', token);
-    var adminBtn = document.getElementById('adminBtn');
+    var adminBtn = document.getElementById('adminBtnExt') || document.getElementById('adminBtn');
     if (adminBtn && base) { adminBtn.href = base + '/admin/'; adminBtn.target = '_blank'; }
+    var setupLink = document.getElementById('setupBannerLink');
+    if (setupLink && base) { setupLink.href = base + '/admin/'; setupLink.target = '_blank'; }
     if (!base) { chrome.runtime.openOptionsPage(); return; }
     if (changed && sessionStorage.getItem('baja_cfg_synced')) location.reload();
     sessionStorage.setItem('baja_cfg_synced', '1');

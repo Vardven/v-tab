@@ -1,14 +1,17 @@
 /* V Tab（微书签管理） 扩展后台：右键菜单收藏 */
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: 'baja-save-page',
-    title: '收藏此页到 V Tab（微书签管理）',
-    contexts: ['page']
-  });
-  chrome.contextMenus.create({
-    id: 'baja-save-link',
-    title: '收藏此链接到 V Tab（微书签管理）',
-    contexts: ['link']
+  /* 扩展重新加载/更新后先清空旧菜单，避免重复 id 报错 */
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: 'baja-save-page',
+      title: '收藏此页到 V Tab（微书签管理）',
+      contexts: ['page']
+    });
+    chrome.contextMenus.create({
+      id: 'baja-save-link',
+      title: '收藏此链接到 V Tab（微书签管理）',
+      contexts: ['link']
+    });
   });
 });
 
@@ -47,7 +50,7 @@ async function checkUpdate() {
     for (let i = 0; i < 3; i += 1) {
       if ((newer[i] || 0) > (cur[i] || 0)) {
         chrome.notifications.create('vtab-update', {
-          type: 'basic', iconUrl: 'icon.png', title: 'V Tab 扩展有新版本 ' + remote.version,
+          type: 'basic', iconUrl: chrome.runtime.getURL('icon.png'), title: 'V Tab 扩展有新版本 ' + remote.version,
           message: '点击前往 GitHub 下载新版 zip，解压后在扩展页点「重新加载」。'
         });
         return;

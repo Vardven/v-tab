@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS bookmarks (
   description TEXT NOT NULL DEFAULT '',
   icon TEXT NOT NULL DEFAULT '',          -- 空 = 前端按域名取 favicon
   sort INTEGER NOT NULL DEFAULT 0,        -- 同分类内升序
+  is_private INTEGER NOT NULL DEFAULT 0,  -- 1 = 私密书签，未登录访客不可见
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -53,3 +54,9 @@ CREATE TABLE IF NOT EXISTS submission_history (
 );
 
 CREATE INDEX IF NOT EXISTS idx_submission_history_reviewed ON submission_history (reviewed_at DESC, id DESC);
+
+-- 首次初始化占位表：利用主键唯一约束防止并发 setup 抢注
+CREATE TABLE IF NOT EXISTS admin_setup (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  created_at TEXT NOT NULL
+);
